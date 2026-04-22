@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinCore — Sistema de Gestão Financeira</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090f;--surface:#0e1118;--card:#131722;--border:#1e2436;
+  --accent:#00d4aa;--accent2:#4f8fff;--accent3:#f5a623;
+  --text:#e8ecf4;--muted:#5a6480;--label:#8892aa;
+  --green:#00c897;--red:#ff4d6d;--purple:#a78bfa;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+/* ---- UTILITIES ---- */
+.hidden{display:none!important;}
+.number{font-family:'DM Mono',monospace;}
+.green-t{color:var(--green);}
+.red-t{color:var(--red);}
+.blue-t{color:var(--accent2);}
+.accent-t{color:var(--accent);}
+.muted-t{color:var(--muted);}
+/* ---- BUTTONS ---- */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-size:.82rem;font-weight:500;cursor:pointer;border:none;transition:all .2s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:#00efc0;transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+.btn-primary:disabled{opacity:.5;pointer-events:none;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:rgba(255,77,109,.12);color:var(--red);border:1px solid rgba(255,77,109,.25);}
+.btn-danger:hover{background:rgba(255,77,109,.2);}
+.btn-ghost{background:transparent;border:none;color:var(--label);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;padding:6px 10px;border-radius:6px;}
+.btn-ghost:hover{color:var(--text);background:rgba(255,255,255,.04);}
+.btn-sm{padding:5px 12px;font-size:.75rem;}
+.btn-icon{width:36px;height:36px;padding:0;justify-content:center;border-radius:8px;}
+/* ---- BADGES ---- */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap;}
+.badge-green{background:rgba(0,200,151,.12);color:var(--green);}
+.badge-red{background:rgba(255,77,109,.12);color:var(--red);}
+.badge-blue{background:rgba(79,143,255,.12);color:var(--accent2);}
+.badge-yellow{background:rgba(245,166,35,.12);color:var(--accent3);}
+.badge-gray{background:rgba(90,100,128,.15);color:var(--label);}
+.badge-purple{background:rgba(167,139,250,.12);color:var(--purple);}
+/* ---- CARDS ---- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;}
+/* ---- KPI ---- */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+.kpi-card:hover{transform:translateY(-2px);border-color:var(--accent2);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-c1::before{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.kpi-c2::before{background:linear-gradient(90deg,var(--accent2),var(--purple));}
+.kpi-c3::before{background:linear-gradient(90deg,var(--accent3),var(--red));}
+.kpi-c4::before{background:linear-gradient(90deg,var(--green),var(--accent));}
+.kpi-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;}
+.kpi-value{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:5px;}
+.kpi-change{font-size:.72rem;}
+.kpi-icon{position:absolute;right:16px;top:16px;font-size:1.6rem;opacity:.12;}
+/* ---- TABLES ---- */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:0 12px 12px;text-align:left;font-weight:500;white-space:nowrap;}
+tbody tr{border-top:1px solid var(--border);transition:background .15s;}
+tbody tr:hover{background:rgba(255,255,255,.025);}
+tbody td{padding:12px 12px;font-size:.82rem;vertical-align:middle;}
+.td-bold{font-weight:600;}
+.td-sub{font-size:.7rem;color:var(--muted);margin-top:2px;}
+/* ---- FORMS ---- */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-full{grid-column:1/-1;}
+.f-label{font-size:.7rem;color:var(--label);font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+.f-input,.f-select,.f-textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:8px;font-size:.84rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,170,.07);}
+.f-textarea{resize:vertical;min-height:80px;}
+.f-select option{background:var(--card);}
+.f-hint{font-size:.67rem;color:var(--muted);margin-top:2px;}
+.f-err{font-size:.67rem;color:var(--red);margin-top:2px;display:none;}
+.f-err.show{display:block;}
+.input-wrap{position:relative;}
+.input-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none;}
+.f-input.ic{padding-left:36px;}
+/* ---- SECTION DIV ---- */
+.sec-div{display:flex;align-items:center;gap:12px;margin:20px 0 14px;}
+.sec-div-lbl{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;white-space:nowrap;}
+.sec-div-line{flex:1;height:1px;background:var(--border);}
+/* ---- ALERTS ---- */
+.alert{padding:12px 15px;border-radius:9px;font-size:.8rem;display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;}
+.alert-info{background:rgba(79,143,255,.08);border:1px solid rgba(79,143,255,.2);color:var(--accent2);}
+.alert-warn{background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);color:var(--accent3);}
+.alert-success{background:rgba(0,200,151,.08);border:1px solid rgba(0,200,151,.2);color:var(--green);}
+.alert-danger{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.2);color:var(--red);}
+/* ---- PROGRESS ---- */
+.prog-wrap{margin-bottom:12px;}
+.prog-hdr{display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:5px;}
+.prog-bar{height:6px;background:var(--border);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;transition:width 1s ease;}
+/* ---- TABS ---- */
+.tabs{display:flex;gap:3px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3px;width:fit-content;margin-bottom:18px;}
+.tab{padding:7px 16px;border-radius:7px;font-size:.8rem;font-weight:500;cursor:pointer;color:var(--label);transition:all .2s;}
+.tab.active{background:var(--accent);color:#000;}
+/* ---- SEARCH ---- */
+.search-bar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.search-wrap{flex:1;min-width:200px;position:relative;}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);}
+.search-input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 13px 10px 38px;border-radius:8px;font-size:.84rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--accent);}
+/* ---- PAGINATION ---- */
+.pagination{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.page-info{font-size:.75rem;color:var(--muted);}
+.page-btns{display:flex;gap:5px;}
+.page-btn{padding:5px 11px;border-radius:7px;font-size:.78rem;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);transition:all .2s;}
+.page-btn:hover,.page-btn.active-page{background:var(--accent);color:#000;border-color:var(--accent);}
+/* ---- STAT ROW ---- */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.stat-row:last-child{border-bottom:none;}
+.stat-lbl{font-size:.79rem;color:var(--label);}
+.stat-val{font-size:.86rem;font-weight:600;}
+
+/* ==========================
+   SCREENS
+   ========================== */
+
+/* ---- LOGIN SCREEN ---- */
+#screen-login{display:flex;min-height:100vh;}
+.login-left{flex:1;background:linear-gradient(135deg,#07090f,#0d1520 50%,#071a14);display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden;}
+.login-left::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,170,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,.04) 1px,transparent 1px);background-size:60px 60px;}
+.login-left::after{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,170,.08) 0%,transparent 70%);top:-100px;left:-100px;border-radius:50%;}
+.login-brand{position:relative;z-index:1;margin-bottom:48px;}
+.login-brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;color:var(--accent);letter-spacing:-2px;}
+.login-brand-sub{font-size:.72rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:4px;}
+.login-hero{position:relative;z-index:1;}
+.login-hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:2.6rem;line-height:1.15;margin-bottom:16px;}
+.login-hero h1 span{color:var(--accent);}
+.login-hero p{color:var(--label);font-size:.92rem;line-height:1.7;max-width:360px;margin-bottom:36px;}
+.login-stats{display:flex;gap:36px;position:relative;z-index:1;}
+.ls-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--accent);}
+.ls-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.float-card{position:absolute;z-index:2;background:rgba(19,23,34,.92);border:1px solid var(--border);border-radius:12px;padding:13px 17px;backdrop-filter:blur(10px);font-size:.76rem;}
+.float-card.fc1{top:70px;right:50px;animation:fl1 4s ease-in-out infinite;}
+.float-card.fc2{bottom:110px;right:70px;animation:fl2 5s ease-in-out infinite;}
+@keyframes fl1{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fl2{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.fc-lbl{color:var(--muted);margin-bottom:3px;}
+.fc-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--green);}
+.fc-chg{color:var(--green);font-size:.68rem;margin-top:2px;}
+
+.login-right{width:460px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;padding:56px 44px;}
+.login-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;margin-bottom:6px;}
+.login-sub{color:var(--label);font-size:.85rem;margin-bottom:28px;}
+.login-err{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.25);color:var(--red);border-radius:8px;padding:10px 13px;font-size:.79rem;margin-bottom:14px;display:none;align-items:center;gap:8px;}
+.login-err.show{display:flex;}
+.login-btn{width:100%;padding:13px;background:var(--accent);color:#000;border:none;border-radius:10px;font-size:.88rem;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;letter-spacing:.5px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.login-btn:hover{background:#00efc0;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,212,170,.25);}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;}
+.divider-line{flex:1;height:1px;background:var(--border);}
+.divider-text{font-size:.72rem;color:var(--muted);}
+.sso-btn{width:100%;padding:11px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.82rem;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .2s;}
+.sso-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+.login-footer{text-align:center;font-size:.7rem;color:var(--muted);margin-top:24px;}
+.pass-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.88rem;}
+
+/* 2FA */
+#screen-2fa{display:none;min-height:100vh;align-items:center;justify-content:center;background:var(--bg);}
+.twofa-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px 48px;width:460px;text-align:center;}
+.twofa-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 20px;}
+.twofa-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:8px;}
+.twofa-sub{color:var(--label);font-size:.84rem;margin-bottom:28px;line-height:1.6;}
+.otp-row{display:flex;gap:10px;justify-content:center;margin-bottom:20px;}
+.otp-input{width:50px;height:56px;text-align:center;background:var(--surface);border:2px solid var(--border);color:var(--text);border-radius:10px;font-size:1.4rem;font-weight:700;font-family:'Syne',sans-serif;outline:none;transition:border-color .2s;}
+.otp-input:focus{border-color:var(--accent);}
+.otp-timer{font-size:.76rem;color:var(--muted);margin-bottom:20px;}
+.otp-timer span{color:var(--accent);font-weight:600;}
+
+/* ==========================
+   MAIN APP
+   ========================== */
+#screen-app{display:none;min-height:100vh;}
+/* ---- SIDEBAR ---- */
+.sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.sidebar-logo{padding:24px 22px 18px;border-bottom:1px solid var(--border);}
+.sidebar-logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.45rem;color:var(--accent);letter-spacing:-1px;}
+.sidebar-logo-sub{font-size:.67rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.sidebar-nav{flex:1;padding:12px 0;}
+.nav-section{font-size:.62rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;padding:14px 22px 5px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 22px;cursor:pointer;color:var(--label);font-size:.84rem;font-weight:500;border-left:3px solid transparent;transition:all .2s;position:relative;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.025);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,170,.06);}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:.95rem;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#000;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.nav-badge-red{background:var(--red)!important;color:#fff!important;}
+.sidebar-user{padding:16px 22px;border-top:1px solid var(--border);}
+.sidebar-user-card{display:flex;align-items:center;gap:10px;}
+.user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;color:#000;flex-shrink:0;}
+.user-name{font-size:.8rem;font-weight:600;}
+.user-role{font-size:.67rem;color:var(--muted);}
+/* ---- TOPBAR ---- */
+.topbar{position:fixed;top:0;left:240px;right:0;height:62px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 28px;z-index:90;}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;flex:1;}
+.notif-btn{width:38px;height:38px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--label);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;position:relative;transition:border-color .2s;}
+.notif-btn:hover{border-color:var(--accent);}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;position:absolute;top:7px;right:7px;border:2px solid var(--surface);}
+/* ---- CONTENT ---- */
+.app-content{margin-left:240px;margin-top:62px;min-height:calc(100vh - 62px);padding:28px 32px;}
+/* ---- PAGES ---- */
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page-header{margin-bottom:24px;}
+.page-header h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.45rem;margin-bottom:5px;}
+.page-header p{color:var(--muted);font-size:.83rem;}
+.breadcrumb{font-size:.72rem;color:var(--muted);margin-bottom:6px;}
+.breadcrumb span{color:var(--accent);}
+/* ---- GRID LAYOUTS ---- */
+.grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:18px;}
+.grid-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:18px;}
+/* ---- BAR CHART ---- */
+.bar-chart{display:flex;align-items:flex-end;gap:7px;height:130px;}
+.bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;}
+.bc-wrap{flex:1;display:flex;align-items:flex-end;width:100%;}
+.bc-bar{width:100%;border-radius:5px 5px 0 0;transition:height .8s cubic-bezier(.4,0,.2,1);}
+.bc-lbl{font-size:.62rem;color:var(--muted);}
+/* ---- DONUT ---- */
+.donut-wrap{display:flex;align-items:center;gap:22px;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:.76rem;}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+/* ---- SCORE BAR ---- */
+.score-bar{height:8px;border-radius:10px;background:linear-gradient(90deg,var(--red),var(--accent3),var(--green));position:relative;margin:8px 0;}
+.score-marker{position:absolute;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--text);border:3px solid var(--accent);transform:translateX(-50%);transition:left .5s ease;}
+
+/* ==========================
+   MODAL SYSTEM
+   ========================== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;width:560px;max-width:100%;max-height:90vh;overflow-y:auto;animation:modalIn .25s ease;}
+@keyframes modalIn{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 0;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;padding:4px;border-radius:6px;transition:color .2s;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:20px 26px;}
+.modal-footer{display:flex;justify-content:flex-end;gap:9px;padding:0 26px 22px;}
+
+/* ==========================
+   OVERLAY (CADASTRO / DETAIL)
+   ========================== */
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:300;display:none;overflow-y:auto;}
+.overlay.open{display:block;animation:fadeIn .2s ease;}
+.overlay-topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:62px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10;}
+.overlay-content{padding:28px 32px;max-width:900px;margin:0 auto;}
+
+/* ==========================
+   STEPPER (CADASTRO)
+   ========================== */
+.cad-layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 62px);}
+.cad-sidebar{background:var(--surface);border-right:1px solid var(--border);padding:28px 22px;display:flex;flex-direction:column;}
+.cad-sidebar-title{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;margin-bottom:6px;}
+.cad-sidebar-sub{font-size:.72rem;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px;}
+.type-btn{padding:11px;border-radius:10px;border:2px solid var(--border);background:transparent;color:var(--label);cursor:pointer;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.type-btn .t-icon{font-size:1.3rem;display:block;margin-bottom:3px;}
+.type-btn .t-lbl{font-size:.76rem;font-weight:600;}
+.type-btn .t-sub{font-size:.62rem;color:var(--muted);margin-top:1px;}
+.type-btn:hover{border-color:var(--accent2);}
+.type-btn.active{border-color:var(--accent);background:rgba(0,212,170,.08);color:var(--text);}
+.stepper{display:flex;flex-direction:column;gap:0;}
+.step{display:flex;align-items:flex-start;gap:13px;padding:9px 0;cursor:pointer;position:relative;}
+.step:not(:last-child)::after{content:'';position:absolute;left:14px;top:40px;width:2px;height:calc(100% - 18px);background:var(--border);}
+.step.done:not(:last-child)::after{background:var(--accent);}
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:700;flex-shrink:0;transition:all .3s;color:var(--muted);background:var(--card);}
+.step.active .step-circle{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.1);box-shadow:0 0 0 4px rgba(0,212,170,.08);}
+.step.done .step-circle{border-color:var(--accent);background:var(--accent);color:#000;}
+.step-info{padding-top:3px;}
+.step-name{font-size:.81rem;font-weight:600;color:var(--label);transition:color .2s;}
+.step.active .step-name,.step.done .step-name{color:var(--text);}
+.step.done .step-name{color:var(--accent);}
+.step-desc{font-size:.68rem;color:var(--muted);margin-top:1px;}
+.cad-progress{margin-top:auto;padding-top:20px;border-top:1px solid var(--border);}
+.cad-prog-lbl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:7px;}
+.cad-prog-bar{height:4px;background:var(--border);border-radius:10px;overflow:hidden;}
+.cad-prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;transition:width .5s ease;}
+.cad-main{padding:28px 36px;overflow-y:auto;}
+.cad-form-step{display:none;animation:fadeIn .25s ease;}
+.cad-form-step.active{display:block;}
+.step-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);color:var(--accent);border-radius:20px;padding:3px 11px;font-size:.68rem;font-weight:600;margin-bottom:10px;}
+.form-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:18px;border-top:1px solid var(--border);}
+/* upload */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:22px;text-align:center;cursor:pointer;transition:all .2s;}
+.upload-zone:hover{border-color:var(--accent);background:rgba(0,212,170,.03);}
+.upload-zone.done{border-color:var(--green);background:rgba(0,200,151,.05);}
+.upload-icon{font-size:1.8rem;margin-bottom:8px;}
+.upload-title{font-size:.81rem;font-weight:600;margin-bottom:3px;}
+.upload-sub{font-size:.68rem;color:var(--muted);}
+/* radio cards */
+.radio-group{display:flex;gap:9px;flex-wrap:wrap;}
+.radio-card{flex:1;min-width:120px;border:2px solid var(--border);border-radius:9px;padding:11px 14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;}
+.radio-card:hover{border-color:var(--accent2);}
+.radio-card.sel{border-color:var(--accent);background:rgba(0,212,170,.06);}
+.radio-card input{display:none;}
+.r-dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.radio-card.sel .r-dot{border-color:var(--accent);background:var(--accent);}
+.radio-card.sel .r-dot::after{content:'';width:5px;height:5px;background:#000;border-radius:50%;}
+.r-lbl{font-size:.8rem;font-weight:500;}
+.r-sub{font-size:.65rem;color:var(--muted);margin-top:1px;}
+/* review */
+.review-sec{margin-bottom:18px;}
+.review-title-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.review-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 13px;}
+.review-key{font-size:.66rem;color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px;}
+.review-val{font-size:.81rem;font-weight:500;}
+/* success */
+.success-screen{text-align:center;padding:40px 20px;}
+.success-icon{width:76px;height:76px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin:0 auto 18px;animation:pop .4s cubic-bezier(.4,0,.2,1);}
+@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.1)}100%{transform:scale(1)}}
+.success-id-box{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.2);border-radius:10px;padding:13px 22px;display:inline-block;margin:14px 0;font-family:'DM Mono',monospace;font-size:1.05rem;color:var(--accent);}
+
+/* ==========================
+   REPORTS MODULE
+   ========================== */
+.report-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 62px - 56px);}
+.report-sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 0;}
+.rs-section{font-size:.62rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;padding:12px 20px 4px;}
+.rs-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:var(--label);font-size:.82rem;border-left:3px solid transparent;transition:all .2s;}
+.rs-item:hover{color:var(--text);background:rgba(255,255,255,.025);}
+.rs-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,170,.06);}
+.rs-badge{margin-left:auto;background:var(--red);color:#fff;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.report-content{padding:24px 28px;overflow-y:auto;}
+.rpage{display:none;}
+.rpage.active{display:block;animation:fadeIn .2s ease;}
+
+/* ==========================
+   DETAIL VIEW
+   ========================== */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.detail-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.detail-key{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.detail-val{font-size:.83rem;font-weight:500;}
+
+/* ==========================
+   TOASTS
+   ========================== */
+.toast-container{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:9px;pointer-events:none;}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 17px;font-size:.8rem;display:flex;align-items:center;gap:9px;min-width:260px;animation:slideIn .3s ease;box-shadow:0 8px 30px rgba(0,0,0,.4);pointer-events:all;}
+.toast-green{border-left:3px solid var(--green);}
+.toast-red{border-left:3px solid var(--red);}
+.toast-blue{border-left:3px solid var(--accent2);}
+.toast-yellow{border-left:3px solid var(--accent3);}
+@keyframes slideIn{from{transform:translateX(110px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+
+/* responsive */
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.cad-layout{grid-template-columns:1fr}.cad-sidebar{display:none}.report-layout{grid-template-columns:1fr}.report-sidebar{display:none}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%)}.topbar{left:0}.app-content{margin-left:0}.form-grid{grid-template-columns:1fr}.form-grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="screen-login">
+  <div class="login-left">
+    <div class="float-card fc1"><div class="fc-lbl">Patrimônio Total</div><div class="fc-val">R$ 2,84 B</div><div class="fc-chg">▲ 8,3% este mês</div></div>
+    <div class="float-card fc2"><div class="fc-lbl">Clientes Ativos</div><div class="fc-val" style="color:var(--accent2)">148.320</div><div class="fc-chg" style="color:var(--accent2)">▲ 2.140 novos</div></div>
+    <div class="login-brand"><div class="login-brand-name">FinCore</div><div class="login-brand-sub">Gestão Financeira Corporativa</div></div>
+    <div class="login-hero">
+      <h1>Controle total<br>da sua <span>operação</span><br>financeira</h1>
+      <p>Plataforma unificada para gestão de crédito, investimentos, contas e relatórios regulatórios.</p>
+    </div>
+    <div class="login-stats">
+      <div><div class="ls-num">R$2,8B</div><div class="ls-lbl">Patrimônio</div></div>
+      <div><div class="ls-num">148K</div><div class="ls-lbl">Clientes</div></div>
+      <div><div class="ls-num">99,9%</div><div class="ls-lbl">Uptime</div></div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-title">Bem-vindo de volta</div>
+    <div class="login-sub">Acesse sua conta institucional para continuar</div>
+    <div class="login-err" id="login-err">⚠️ E-mail ou senha incorretos. Tente novamente.</div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="f-label">E-mail Corporativo</label>
+      <div class="input-wrap"><span class="input-icon">✉️</span><input class="f-input ic" type="email" id="login-email" placeholder="seu@fincore.com.br" value="admin@fincore.com"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label class="f-label">Senha</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input class="f-input ic" type="password" id="login-pass" placeholder="••••••••" value="admin123" style="padding-right:42px">
+        <button class="pass-toggle" onclick="togglePass()">👁</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:.81rem">
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--label)"><input type="checkbox" checked style="accent-color:var(--accent)"> Manter conectado</label>
+      <a style="color:var(--accent);cursor:pointer" onclick="toast('Link de recuperação enviado!','blue')">Esqueci a senha</a>
+    </div>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">🔐 Entrar no Sistema</button>
+    <div class="divider"><div class="divider-line"></div><span class="divider-text">ou acesse via</span><div class="divider-line"></div></div>
+    <button class="sso-btn" onclick="toast('Redirecionando para SSO...','blue')">🏢 SSO Corporativo (Active Directory)</button>
+    <div class="login-footer">FinCore © 2026 — Ambiente Seguro · ISO 27001 · LGPD</div>
+  </div>
+</div>
+
+<!-- ===================== 2FA ===================== -->
+<div id="screen-2fa">
+  <div class="twofa-box">
+    <div class="twofa-icon">🔐</div>
+    <div class="twofa-title">Verificação em 2 etapas</div>
+    <div class="twofa-sub">Código enviado para <strong id="twofa-email">adm****@fincore.com</strong>.<br>Válido por <span id="twofa-timer" style="color:var(--accent);font-weight:600">02:00</span></div>
+    <div class="otp-row" id="otp-row">
+      <input class="otp-input" maxlength="1" oninput="otpNext(this,0)" onkeydown="otpBack(event,this,0)">
+      <input class="otp-input" maxlength="1" oninput="otpNext(this,1)" onkeydown="otpBack(event,this,1)">
+      <input class="otp-input" maxlength="1" oninput="otpNext(this,2)" onkeydown="otpBack(event,this,2)">
+      <input class="otp-input" maxlength="1" oninput="otpNext(this,3)" onkeydown="otpBack(event,this,3)">
+      <input class="otp-input" maxlength="1" oninput="otpNext(this,4)" onkeydown="otpBack(event,this,4)">
+      <input class="otp-input" maxlength="1" oninput="otpNext(this,5)" onkeydown="otpBack(event,this,5)">
+    </div>
+    <button class="login-btn" onclick="verify2FA()" style="width:100%;margin-bottom:14px">✓ Verificar e Acessar</button>
+    <div style="text-align:center;font-size:.8rem"><a style="color:var(--accent);cursor:pointer" onclick="goLogin()">← Voltar ao login</a> &nbsp;·&nbsp; <a style="color:var(--muted);cursor:pointer" onclick="toast('Código reenviado!','blue')">Reenviar código</a></div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="screen-app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-name">FinCore</div><div class="sidebar-logo-sub">Gestão Financeira</div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item" data-page="clientes" onclick="showPage('clientes',this)"><span class="nav-icon">👥</span> Clientes</div>
+      <div class="nav-item" data-page="contas" onclick="showPage('contas',this)"><span class="nav-icon">🏦</span> Contas & Saldos</div>
+      <div class="nav-section">Operações</div>
+      <div class="nav-item" data-page="transacoes" onclick="showPage('transacoes',this)"><span class="nav-icon">💸</span> Transações <span class="nav-badge" id="badge-txn">12</span></div>
+      <div class="nav-item" data-page="investimentos" onclick="showPage('investimentos',this)"><span class="nav-icon">📈</span> Investimentos</div>
+      <div class="nav-item" data-page="credito" onclick="showPage('credito',this)"><span class="nav-icon">💳</span> Crédito</div>
+      <div class="nav-section">Gestão</div>
+      <div class="nav-item" data-page="relatorios" onclick="showPage('relatorios',this)"><span class="nav-icon">📋</span> Relatórios</div>
+      <div class="nav-item" data-page="usuarios" onclick="showPage('usuarios',this)"><span class="nav-icon">🔐</span> Usuários</div>
+      <div class="nav-item" data-page="config" onclick="showPage('config',this)"><span class="nav-icon">⚙️</span> Configurações</div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="sidebar-user-card">
+        <div class="user-av" id="sidebar-avatar">AD</div>
+        <div><div class="user-name" id="sidebar-name">Admin Geral</div><div class="user-role" id="sidebar-role">Administrador</div></div>
+        <button class="btn-ghost btn-sm" style="margin-left:auto" onclick="doLogout()" title="Sair">⇥</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div style="position:relative;flex:1;max-width:260px">
+      <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem">🔍</span>
+      <input style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px 8px 34px;border-radius:8px;font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none" placeholder="Buscar..." id="global-search" oninput="globalSearch(this.value)">
+    </div>
+    <button class="notif-btn" onclick="showNotifs()">🔔<span class="notif-dot"></span></button>
+    <button class="btn btn-primary" onclick="openCadastro()">＋ Novo Cliente</button>
+  </header>
+
+  <!-- APP CONTENT -->
+  <div class="app-content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Dashboard</span></div>
+        <h2>Visão Geral</h2>
+        <p>Resumo executivo — Abril 2026</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-c1"><div class="kpi-icon">💰</div><div class="kpi-label">Patrimônio Total</div><div class="kpi-value" id="kpi-patrimonio">R$ 2,84 B</div><div class="kpi-change green-t">▲ 8,3% vs mês anterior</div></div>
+        <div class="kpi-card kpi-c2"><div class="kpi-icon">🔄</div><div class="kpi-label">Volume Transacionado</div><div class="kpi-value">R$ 487 M</div><div class="kpi-change green-t">▲ 12,1% este mês</div></div>
+        <div class="kpi-card kpi-c3"><div class="kpi-icon">⚠️</div><div class="kpi-label">Inadimplência</div><div class="kpi-value" id="kpi-inad">3,2%</div><div class="kpi-change green-t">▼ 0,4% melhora</div></div>
+        <div class="kpi-card kpi-c4"><div class="kpi-icon">👥</div><div class="kpi-label">Clientes Ativos</div><div class="kpi-value" id="kpi-clientes">148.320</div><div class="kpi-change green-t" id="kpi-clientes-chg">▲ 2.140 novos</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Receita Mensal — 2026</div><span style="font-size:.72rem;color:var(--muted)">Realizado vs Projetado</span></div>
+          <div class="bar-chart">
+            <div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:60%;background:linear-gradient(180deg,var(--accent2),var(--accent))"></div></div><div class="bc-lbl">Jan</div></div>
+            <div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:75%;background:linear-gradient(180deg,var(--accent2),var(--accent))"></div></div><div class="bc-lbl">Fev</div></div>
+            <div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:64%;background:linear-gradient(180deg,var(--accent2),var(--accent))"></div></div><div class="bc-lbl">Mar</div></div>
+            <div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:92%;background:linear-gradient(180deg,var(--accent),#00efc0);box-shadow:0 0 14px rgba(0,212,170,.35)"></div></div><div class="bc-lbl">Abr</div></div>
+            <div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:52%;background:rgba(79,143,255,.25);border:1px dashed var(--accent2)"></div></div><div class="bc-lbl">Mai</div></div>
+            <div class="bc-col"><div class="bc-wrap"><div class="bc-bar" style="height:58%;background:rgba(79,143,255,.25);border:1px dashed var(--accent2)"></div></div><div class="bc-lbl">Jun</div></div>
+          </div>
+          <div style="display:flex;gap:14px;margin-top:10px;font-size:.7rem;color:var(--muted)">
+            <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:2px;margin-right:5px"></span>Realizado</span>
+            <span><span style="display:inline-block;width:10px;height:10px;background:rgba(79,143,255,.3);border:1px dashed var(--accent2);border-radius:2px;margin-right:5px"></span>Projetado</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Carteira por Produto</div></div>
+          <div class="donut-wrap">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="18"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="126 188" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent2)" stroke-width="18" stroke-dasharray="75 239" stroke-dashoffset="-126" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent3)" stroke-width="18" stroke-dasharray="50 264" stroke-dashoffset="-201" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--purple)" stroke-width="18" stroke-dasharray="63 251" stroke-dashoffset="-251" transform="rotate(-90 60 60)"/>
+              <text x="60" y="57" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700" font-family="Syne">40%</text>
+              <text x="60" y="69" text-anchor="middle" fill="var(--muted)" font-size="7">Crédito</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>Crédito — 40%</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--accent2)"></div>Investimento — 24%</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--accent3)"></div>Conta Corrente — 16%</div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div>Poupança/CDB — 20%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Últimas Transações</div><button class="btn btn-ghost btn-sm" onclick="showPage('transacoes')">Ver todas →</button></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cliente</th><th>Tipo</th><th>Valor</th><th>Status</th></tr></thead>
+              <tbody id="dash-txn-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Metas do Mês</div></div>
+          <div class="prog-wrap"><div class="prog-hdr"><span style="color:var(--label)">Captação de Clientes</span><span class="accent-t">72%</span></div><div class="prog-bar"><div class="prog-fill" style="width:72%;background:var(--accent)"></div></div></div>
+          <div class="prog-wrap"><div class="prog-hdr"><span style="color:var(--label)">Volume de Crédito</span><span class="blue-t">88%</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--accent2)"></div></div></div>
+          <div class="prog-wrap"><div class="prog-hdr"><span style="color:var(--label)">Receita Total</span><span class="green-t">95%</span></div><div class="prog-bar"><div class="prog-fill" style="width:95%;background:var(--green)"></div></div></div>
+          <div class="prog-wrap"><div class="prog-hdr"><span style="color:var(--label)">NPS / Satisfação</span><span style="color:var(--accent3)">61%</span></div><div class="prog-bar"><div class="prog-fill" style="width:61%;background:var(--accent3)"></div></div></div>
+          <div class="alert alert-info" style="margin-top:10px;margin-bottom:0">ℹ️ 3 metas precisam de atenção neste ciclo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CLIENTES ===== -->
+    <div class="page" id="page-clientes">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Clientes</span></div>
+        <h2>Gestão de Clientes</h2>
+        <p>Cadastro unificado de Pessoas Físicas e Jurídicas</p>
+      </div>
+      <div class="search-bar">
+        <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="cli-search" placeholder="Buscar por nome, CPF, CNPJ ou e-mail..." oninput="filterClientes()"></div>
+        <select class="f-select" style="width:140px" id="cli-filter-tipo" onchange="filterClientes()"><option value="">Todos</option><option value="PF">PF</option><option value="PJ">PJ</option></select>
+        <select class="f-select" style="width:140px" id="cli-filter-status" onchange="filterClientes()"><option value="">Todos status</option><option value="Ativo">Ativos</option><option value="Inadimplente">Inadimplentes</option><option value="Inativo">Inativos</option></select>
+        <button class="btn btn-primary" onclick="openCadastro()">＋ Novo Cliente</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nome / Razão Social</th><th>Tipo</th><th>Documento</th><th>Segmento</th><th>Saldo</th><th>Score</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="clientes-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="page-info" id="cli-page-info"></div><div class="page-btns" id="cli-page-btns"></div></div>
+      </div>
+    </div>
+
+    <!-- ===== CONTAS ===== -->
+    <div class="page" id="page-contas">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Contas & Saldos</span></div>
+        <h2>Contas & Saldos</h2>
+        <p>Gestão de todas as contas ativas</p>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi-card kpi-c1"><div class="kpi-label">Conta Corrente</div><div class="kpi-value">R$ 890 M</div><div class="kpi-change green-t">▲ 4,2%</div></div>
+        <div class="kpi-card kpi-c2"><div class="kpi-label">Poupança</div><div class="kpi-value">R$ 420 M</div><div class="kpi-change green-t">▲ 1,8%</div></div>
+        <div class="kpi-card kpi-c4"><div class="kpi-label">CDB / RDB</div><div class="kpi-value">R$ 640 M</div><div class="kpi-change green-t">▲ 6,5%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Extrato de Contas</div><button class="btn btn-primary" onclick="openModal('modal-nova-conta')">＋ Abrir Conta</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Conta</th><th>Agência</th><th>Titular</th><th>Tipo</th><th>Saldo</th><th>Limite</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="contas-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TRANSAÇÕES ===== -->
+    <div class="page" id="page-transacoes">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Transações</span></div>
+        <h2>Transações</h2>
+        <p>Monitoramento de todas as movimentações financeiras</p>
+      </div>
+      <div class="alert alert-warn" id="txn-pending-alert">⚠️ <span id="txn-pending-count">12</span> transações aguardando aprovação de compliance</div>
+      <div class="search-bar">
+        <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" id="txn-search" placeholder="Buscar transação..." oninput="filterTxn()"></div>
+        <select class="f-select" style="width:130px" id="txn-filter-tipo" onchange="filterTxn()"><option value="">Todos tipos</option><option>PIX</option><option>TED</option><option>DOC</option><option>Boleto</option><option>Empréstimo</option><option>Investimento</option></select>
+        <select class="f-select" style="width:130px" id="txn-filter-status" onchange="filterTxn()"><option value="">Todos status</option><option>Aprovado</option><option>Análise</option><option>Recusado</option></select>
+        <button class="btn btn-primary" onclick="openModal('modal-nova-txn')">＋ Nova Transação</button>
+        <button class="btn btn-outline" onclick="exportTxn()">⬇ Exportar</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Tipo</th><th>Origem</th><th>Destino</th><th>Valor</th><th>Data/Hora</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="txn-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination"><div class="page-info" id="txn-page-info"></div><div class="page-btns" id="txn-page-btns"></div></div>
+      </div>
+    </div>
+
+    <!-- ===== INVESTIMENTOS ===== -->
+    <div class="page" id="page-investimentos">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Investimentos</span></div>
+        <h2>Investimentos</h2>
+        <p>Gestão de carteiras, fundos e aplicações</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-c1"><div class="kpi-label">AUM Total</div><div class="kpi-value">R$ 680 M</div><div class="kpi-change green-t">▲ 9,4%</div></div>
+        <div class="kpi-card kpi-c2"><div class="kpi-label">Rentab. Média</div><div class="kpi-value">14,2%</div><div class="kpi-change green-t">▲ a.a.</div></div>
+        <div class="kpi-card kpi-c4"><div class="kpi-label">Investidores</div><div class="kpi-value">42.180</div><div class="kpi-change green-t">▲ 880 novos</div></div>
+        <div class="kpi-card kpi-c3"><div class="kpi-label">Resgates/Mês</div><div class="kpi-value">R$ 22 M</div><div class="kpi-change red-t">▲ 3,1%</div></div>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Produtos</div></div>
+          <div class="stat-row"><div class="stat-lbl">CDB — 120% CDI</div><div class="stat-val accent-t">R$ 180 M</div></div>
+          <div class="stat-row"><div class="stat-lbl">Fundos Renda Fixa</div><div class="stat-val blue-t">R$ 210 M</div></div>
+          <div class="stat-row"><div class="stat-lbl">Fundos de Ações</div><div class="stat-val" style="color:var(--purple)">R$ 98 M</div></div>
+          <div class="stat-row"><div class="stat-lbl">Tesouro Direto</div><div class="stat-val green-t">R$ 142 M</div></div>
+          <div class="stat-row"><div class="stat-lbl">LCI / LCA</div><div class="stat-val" style="color:var(--accent3)">R$ 50 M</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Maiores Carteiras</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cliente</th><th>Produto</th><th>Valor</th><th>Rentab.</th></tr></thead>
+              <tbody>
+                <tr><td>Ana Lima</td><td>CDB</td><td class="number">R$ 312K</td><td class="green-t">+14,8%</td></tr>
+                <tr><td>Fundo Alpha</td><td>Ações</td><td class="number">R$ 2,1M</td><td class="green-t">+22,3%</td></tr>
+                <tr><td>Beta Capital</td><td>RF Multimercado</td><td class="number">R$ 5,4M</td><td class="green-t">+11,2%</td></tr>
+                <tr><td>João Mendes</td><td>Tesouro IPCA+</td><td class="number">R$ 84K</td><td class="green-t">+13,1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CRÉDITO ===== -->
+    <div class="page" id="page-credito">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Crédito</span></div>
+        <h2>Crédito & Empréstimos</h2>
+        <p>Análise, concessão e monitoramento de crédito</p>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi-card kpi-c1"><div class="kpi-label">Carteira</div><div class="kpi-value">R$ 1,13 B</div><div class="kpi-change green-t">▲ 7,2%</div></div>
+        <div class="kpi-card kpi-c3"><div class="kpi-label">Inadimplência</div><div class="kpi-value">3,2%</div><div class="kpi-change green-t">▼ melhora</div></div>
+        <div class="kpi-card kpi-c2"><div class="kpi-label">Em Análise</div><div class="kpi-value" id="cred-analise">287</div><div class="kpi-change green-t">▲ 18 hoje</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Propostas de Crédito</div><button class="btn btn-primary" onclick="openModal('modal-nova-proposta')">＋ Nova Proposta</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Proposta</th><th>Cliente</th><th>Modalidade</th><th>Valor Solic.</th><th>Score</th><th>Parcelas</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="cred-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RELATÓRIOS ===== -->
+    <div class="page" id="page-relatorios">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Relatórios</span></div>
+        <h2>Relatórios & Analytics</h2>
+        <p>Relatórios gerenciais, operacionais e regulatórios</p>
+      </div>
+      <div class="alert alert-success">✅ Relatório mensal de Abril 2026 disponível para exportação</div>
+      <div style="display:flex;gap:0;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:500px">
+        <div style="width:220px;border-right:1px solid var(--border);padding:14px 0;flex-shrink:0">
+          <div class="rs-section">Relatórios</div>
+          <div class="rs-item active" onclick="showReport('dre',this)">📊 DRE</div>
+          <div class="rs-item" onclick="showReport('balanco',this)">🏛️ Balanço Patrimonial</div>
+          <div class="rs-item" onclick="showReport('inadimplencia',this)">⚠️ Inadimplência</div>
+          <div class="rs-item" onclick="showReport('investimentos-rel',this)">📈 Investimentos</div>
+          <div class="rs-item" onclick="showReport('bacen',this)">🏦 BACEN / SCR <span class="rs-badge">!</span></div>
+          <div class="rs-section">Ferramentas</div>
+          <div class="rs-item" onclick="showReport('custom',this)">🛠️ Personalizado</div>
+          <div class="rs-item" onclick="showReport('historico',this)">🗂️ Histórico</div>
+        </div>
+        <div style="flex:1;padding:24px 28px">
+          <!-- DRE -->
+          <div class="rpage active" id="rpage-dre">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+              <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:3px">DRE — Demonstrativo de Resultado</div><div style="font-size:.78rem;color:var(--muted)">Abril 2026 · Consolidado</div></div>
+              <div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm" onclick="toast('Exportando PDF...','green')">📄 PDF</button><button class="btn btn-outline btn-sm" onclick="toast('Exportando Excel...','green')">📊 Excel</button></div>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Descrição</th><th style="text-align:right">Abr 2026</th><th style="text-align:right">Mar 2026</th><th style="text-align:right">Var.</th></tr></thead>
+              <tbody>
+                <tr style="background:rgba(0,212,170,.04)"><td style="font-weight:700;color:var(--accent)">RECEITAS FINANCEIRAS</td><td></td><td></td><td></td></tr>
+                <tr><td style="padding-left:20px">Juros — Crédito</td><td style="text-align:right" class="number">R$ 32.400.000</td><td style="text-align:right" class="number">R$ 29.100.000</td><td style="text-align:right" class="green-t">▲ 11,3%</td></tr>
+                <tr><td style="padding-left:20px">Investimentos</td><td style="text-align:right" class="number">R$ 14.200.000</td><td style="text-align:right" class="number">R$ 12.800.000</td><td style="text-align:right" class="green-t">▲ 10,9%</td></tr>
+                <tr><td style="padding-left:20px">Tarifas e Serviços</td><td style="text-align:right" class="number">R$ 8.600.000</td><td style="text-align:right" class="number">R$ 7.900.000</td><td style="text-align:right" class="green-t">▲ 8,9%</td></tr>
+                <tr><td style="padding-left:20px">Fintech / Pix</td><td style="text-align:right" class="number">R$ 2.800.000</td><td style="text-align:right" class="number">R$ 2.400.000</td><td style="text-align:right" class="green-t">▲ 16,7%</td></tr>
+                <tr style="border-top:2px solid var(--border)"><td style="font-weight:700">Total Receitas</td><td style="text-align:right;font-weight:700" class="number green-t">R$ 58.000.000</td><td style="text-align:right;font-weight:700" class="number">R$ 52.200.000</td><td style="text-align:right;font-weight:700" class="green-t">▲ 11,1%</td></tr>
+                <tr style="background:rgba(255,77,109,.04)"><td style="font-weight:700;color:var(--red)">DESPESAS FINANCEIRAS</td><td></td><td></td><td></td></tr>
+                <tr><td style="padding-left:20px">Captação</td><td style="text-align:right" class="number">(R$ 14.200.000)</td><td style="text-align:right" class="number">(R$ 13.100.000)</td><td style="text-align:right" class="red-t">▲ 8,4%</td></tr>
+                <tr><td style="padding-left:20px">Provisão PDD</td><td style="text-align:right" class="number">(R$ 8.400.000)</td><td style="text-align:right" class="number">(R$ 9.200.000)</td><td style="text-align:right" class="green-t">▼ 8,7%</td></tr>
+                <tr><td style="padding-left:20px">Administrativas</td><td style="text-align:right" class="number">(R$ 5.800.000)</td><td style="text-align:right" class="number">(R$ 5.600.000)</td><td style="text-align:right" class="red-t">▲ 3,6%</td></tr>
+                <tr><td style="padding-left:20px">Pessoal</td><td style="text-align:right" class="number">(R$ 2.600.000)</td><td style="text-align:right" class="number">(R$ 2.500.000)</td><td style="text-align:right" class="red-t">▲ 4,0%</td></tr>
+                <tr style="border-top:2px solid var(--border)"><td style="font-weight:700">Total Despesas</td><td style="text-align:right;font-weight:700" class="number red-t">(R$ 31.000.000)</td><td style="text-align:right;font-weight:700" class="number">(R$ 30.400.000)</td><td style="text-align:right;font-weight:700" class="red-t">▲ 2,0%</td></tr>
+                <tr style="background:rgba(0,200,151,.08)"><td style="font-weight:800;color:var(--accent);font-family:'Syne',sans-serif">RESULTADO LÍQUIDO</td><td style="text-align:right;font-weight:800" class="number accent-t">R$ 27.000.000</td><td style="text-align:right;font-weight:800" class="number">R$ 21.800.000</td><td style="text-align:right;font-weight:800" class="green-t">▲ 23,9%</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <!-- BALANÇO -->
+          <div class="rpage" id="rpage-balanco">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:16px">Balanço Patrimonial — 30/04/2026</div>
+            <div class="grid-2-eq">
+              <div><div style="font-weight:700;color:var(--accent2);margin-bottom:10px">ATIVO</div><table><tbody>
+                <tr><td style="font-weight:700">Ativo Circulante</td><td style="text-align:right;font-weight:700" class="number">R$ 1,42 B</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Disponibilidades</td><td style="text-align:right" class="number">R$ 280 M</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Carteira Crédito</td><td style="text-align:right" class="number">R$ 1,13 B</td></tr>
+                <tr><td style="font-weight:700">Ativo Não Circulante</td><td style="text-align:right;font-weight:700" class="number">R$ 1,42 B</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Investimentos</td><td style="text-align:right" class="number">R$ 680 M</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Imobilizado</td><td style="text-align:right" class="number">R$ 120 M</td></tr>
+                <tr style="border-top:2px solid var(--accent2)"><td style="font-weight:800;color:var(--accent2)">TOTAL ATIVO</td><td style="text-align:right;font-weight:800;color:var(--accent2)" class="number">R$ 2,84 B</td></tr>
+              </tbody></table></div>
+              <div><div style="font-weight:700;color:var(--red);margin-bottom:10px">PASSIVO + PL</div><table><tbody>
+                <tr><td style="font-weight:700">Passivo Circulante</td><td style="text-align:right;font-weight:700" class="number">R$ 1,31 B</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Depósitos</td><td style="text-align:right" class="number">R$ 1,31 B</td></tr>
+                <tr><td style="font-weight:700">Passivo N. Circulante</td><td style="text-align:right;font-weight:700" class="number">R$ 814 M</td></tr>
+                <tr><td style="font-weight:700;color:var(--green)">Patrimônio Líquido</td><td style="text-align:right;font-weight:700;color:var(--green)" class="number">R$ 716 M</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Capital Social</td><td style="text-align:right" class="number">R$ 500 M</td></tr>
+                <tr><td style="padding-left:16px;color:var(--muted)">Resultado</td><td style="text-align:right;color:var(--green)" class="number">R$ 27 M</td></tr>
+                <tr style="border-top:2px solid var(--red)"><td style="font-weight:800;color:var(--red)">TOTAL P + PL</td><td style="text-align:right;font-weight:800;color:var(--red)" class="number">R$ 2,84 B</td></tr>
+              </tbody></table></div>
+            </div>
+          </div>
+          <!-- INADIMPLÊNCIA -->
+          <div class="rpage" id="rpage-inadimplencia">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:16px">Inadimplência — Semana 15/2026</div>
+            <div class="grid-4" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+              <div class="kpi-card kpi-c3" style="padding:14px"><div class="kpi-label">Total</div><div class="kpi-value" style="font-size:1.2rem">3,2%</div></div>
+              <div class="kpi-card kpi-c1" style="padding:14px"><div class="kpi-label">Atraso</div><div class="kpi-value" style="font-size:1.2rem">R$ 36,2M</div></div>
+              <div class="kpi-card kpi-c2" style="padding:14px"><div class="kpi-label">Provisão</div><div class="kpi-value" style="font-size:1.2rem">R$ 8,4M</div></div>
+              <div class="kpi-card kpi-c4" style="padding:14px"><div class="kpi-label">Recuperação</div><div class="kpi-value" style="font-size:1.2rem">R$ 2,1M</div></div>
+            </div>
+            <table><thead><tr><th>Faixa</th><th>Contratos</th><th>Valor</th><th>% Carteira</th><th>Ação</th></tr></thead><tbody>
+              <tr><td>15 a 30 dias</td><td>842</td><td class="number">R$ 12.400.000</td><td><span class="badge badge-yellow">1,1%</span></td><td><span class="badge badge-blue">Cobrança Preventiva</span></td></tr>
+              <tr><td>31 a 60 dias</td><td>521</td><td class="number">R$ 9.800.000</td><td><span class="badge badge-yellow">0,87%</span></td><td><span class="badge badge-yellow">Cobrança Ativa</span></td></tr>
+              <tr><td>61 a 90 dias</td><td>298</td><td class="number">R$ 7.200.000</td><td><span class="badge badge-red">0,64%</span></td><td><span class="badge badge-red">Negativar SPC</span></td></tr>
+              <tr><td>Acima de 90 dias</td><td>187</td><td class="number">R$ 6.800.000</td><td><span class="badge badge-red">0,60%</span></td><td><span class="badge badge-red">Jurídico</span></td></tr>
+            </tbody></table>
+          </div>
+          <!-- INVESTIMENTOS REL -->
+          <div class="rpage" id="rpage-investimentos-rel">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:16px">Carteira de Investimentos — Abril 2026</div>
+            <div class="prog-wrap"><div class="prog-hdr"><span>CDB — 120% CDI</span><span class="accent-t">R$ 180M (26%)</span></div><div class="prog-bar"><div class="prog-fill" style="width:26%;background:var(--accent)"></div></div></div>
+            <div class="prog-wrap"><div class="prog-hdr"><span>Fundos Renda Fixa</span><span class="blue-t">R$ 210M (31%)</span></div><div class="prog-bar"><div class="prog-fill" style="width:31%;background:var(--accent2)"></div></div></div>
+            <div class="prog-wrap"><div class="prog-hdr"><span>Fundos de Ações</span><span style="color:var(--purple)">R$ 98M (14%)</span></div><div class="prog-bar"><div class="prog-fill" style="width:14%;background:var(--purple)"></div></div></div>
+            <div class="prog-wrap"><div class="prog-hdr"><span>Tesouro Direto</span><span class="green-t">R$ 142M (21%)</span></div><div class="prog-bar"><div class="prog-fill" style="width:21%;background:var(--green)"></div></div></div>
+            <div class="prog-wrap"><div class="prog-hdr"><span>LCI / LCA</span><span style="color:var(--accent3)">R$ 50M (7%)</span></div><div class="prog-bar"><div class="prog-fill" style="width:7%;background:var(--accent3)"></div></div></div>
+          </div>
+          <!-- BACEN -->
+          <div class="rpage" id="rpage-bacen">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:14px">BACEN / SCR — Regulatório</div>
+            <div class="alert alert-warn">⚠️ Relatório SCR de Março enviado. Próximo envio: 01/05/2026</div>
+            <div class="stat-row"><div class="stat-lbl">SCR — Março 2026</div><span class="badge badge-green">✓ Enviado</span></div>
+            <div class="stat-row"><div class="stat-lbl">SCR — Abril 2026</div><span class="badge badge-yellow">⏳ Aguardando fechamento</span></div>
+            <div class="stat-row"><div class="stat-lbl">CVM — Carteiras Abr</div><span class="badge badge-red">✕ Erro integração</span></div>
+            <div class="stat-row"><div class="stat-lbl">SISBACEN</div><span class="badge badge-green">✓ Conectado</span></div>
+            <div style="margin-top:16px;display:flex;gap:9px">
+              <button class="btn btn-outline" onclick="toast('Gerando XML SCR...','green')">📤 Gerar SCR Abril</button>
+              <button class="btn btn-danger" onclick="toast('Reconectando CVM...','yellow')">🔄 Reconectar CVM</button>
+            </div>
+          </div>
+          <!-- PERSONALIZADO -->
+          <div class="rpage" id="rpage-custom">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:16px">Relatório Personalizado</div>
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="form-group"><label class="f-label">Nome do Relatório</label><input class="f-input" placeholder="Ex: Análise Crédito PJ Q2 2026"></div>
+              <div class="form-group"><label class="f-label">Fonte de Dados</label><select class="f-select"><option>Todos</option><option>Clientes</option><option>Transações</option><option>Investimentos</option><option>Crédito</option></select></div>
+              <div class="form-group"><label class="f-label">Data Início</label><input class="f-input" type="date" value="2026-01-01"></div>
+              <div class="form-group"><label class="f-label">Data Fim</label><input class="f-input" type="date" value="2026-04-30"></div>
+              <div class="form-group"><label class="f-label">Tipo de Cliente</label><select class="f-select"><option>Todos</option><option>PF</option><option>PJ</option></select></div>
+              <div class="form-group"><label class="f-label">Formato</label><select class="f-select"><option>PDF</option><option>Excel</option><option>CSV</option></select></div>
+            </div>
+            <button class="btn btn-primary" onclick="toast('Relatório gerado com sucesso!','green')">▶ Gerar Relatório</button>
+          </div>
+          <!-- HISTÓRICO -->
+          <div class="rpage" id="rpage-historico">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:16px">Relatórios Gerados</div>
+            <table><thead><tr><th>#</th><th>Nome</th><th>Tipo</th><th>Gerado por</th><th>Data</th><th>Formato</th><th>Status</th><th></th></tr></thead><tbody>
+              <tr><td class="muted-t number">#148</td><td><b>DRE — Abril 2026</b></td><td><span class="badge badge-blue">DRE</span></td><td>Admin</td><td>16/04 08:45</td><td>PDF</td><td><span class="badge badge-green">✓</span></td><td><button class="btn btn-ghost btn-sm" onclick="toast('Baixando...','blue')">⬇</button></td></tr>
+              <tr><td class="muted-t number">#147</td><td><b>SCR — Março BACEN</b></td><td><span class="badge badge-red">Regulatório</span></td><td>Sistema</td><td>01/04 00:05</td><td>XML</td><td><span class="badge badge-green">Enviado</span></td><td><button class="btn btn-ghost btn-sm" onclick="toast('Baixando...','blue')">⬇</button></td></tr>
+              <tr><td class="muted-t number">#146</td><td><b>Inadimplência Sem.14</b></td><td><span class="badge badge-yellow">Risco</span></td><td>Fernanda</td><td>14/04 14:20</td><td>Excel</td><td><span class="badge badge-green">✓</span></td><td><button class="btn btn-ghost btn-sm" onclick="toast('Baixando...','blue')">⬇</button></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== USUÁRIOS ===== -->
+    <div class="page" id="page-usuarios">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Usuários</span></div>
+        <h2>Controle de Acesso</h2>
+        <p>Gerenciamento de usuários, perfis e permissões</p>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Usuários do Sistema</div><button class="btn btn-primary" onclick="openModal('modal-novo-usuario')">＋ Novo Usuário</button></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Usuário</th><th>Perfil</th><th>Último Acesso</th><th>Status</th><th></th></tr></thead>
+              <tbody id="users-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Perfis de Acesso</div></div>
+          <div class="stat-row"><div class="stat-lbl">🔴 Administrador</div><div class="stat-val">Acesso total ao sistema</div></div>
+          <div class="stat-row"><div class="stat-lbl">🔵 Gerente</div><div class="stat-val">Aprovações e relatórios</div></div>
+          <div class="stat-row"><div class="stat-lbl">🟡 Analista</div><div class="stat-val">Transações e clientes</div></div>
+          <div class="stat-row"><div class="stat-lbl">⚪ Consultor</div><div class="stat-val">Somente leitura</div></div>
+          <div class="sec-div"><div class="sec-div-line"></div><span class="sec-div-lbl">Log de Acessos</span><div class="sec-div-line"></div></div>
+          <div id="log-acesso" style="font-size:.77rem;color:var(--muted);display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CONFIG ===== -->
+    <div class="page" id="page-config">
+      <div class="page-header">
+        <div class="breadcrumb">FinCore / <span>Configurações</span></div>
+        <h2>Configurações do Sistema</h2>
+        <p>Parâmetros gerais, integrações e preferências</p>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚙️ Dados da Empresa</div></div>
+          <div class="form-grid">
+            <div class="form-group form-full"><label class="f-label">Razão Social</label><input class="f-input" value="FinCore Instituição Financeira S.A."></div>
+            <div class="form-group"><label class="f-label">CNPJ</label><input class="f-input" value="00.000.000/0001-00"></div>
+            <div class="form-group"><label class="f-label">Código BACEN</label><input class="f-input" value="291"></div>
+            <div class="form-group"><label class="f-label">Sede</label><input class="f-input" value="São Paulo, SP"></div>
+            <div class="form-group"><label class="f-label">Telefone</label><input class="f-input" value="(11) 3000-0000"></div>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:9px">
+            <button class="btn btn-outline" onclick="toast('Alterações descartadas','yellow')">Cancelar</button>
+            <button class="btn btn-primary" onclick="toast('Configurações salvas!','green')">💾 Salvar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔌 Integrações</div></div>
+          <div class="stat-row"><div class="stat-lbl">Banco Central (BACEN)</div><span class="badge badge-green">Conectado</span></div>
+          <div class="stat-row"><div class="stat-lbl">Receita Federal</div><span class="badge badge-green">Conectado</span></div>
+          <div class="stat-row"><div class="stat-lbl">SPC / Serasa</div><span class="badge badge-green">Conectado</span></div>
+          <div class="stat-row"><div class="stat-lbl">Open Finance</div><span class="badge badge-yellow">Configurando</span></div>
+          <div class="stat-row"><div class="stat-lbl">SISBACEN</div><span class="badge badge-green">Conectado</span></div>
+          <div class="stat-row"><div class="stat-lbl">CVM</div><span class="badge badge-red" style="cursor:pointer" onclick="toast('Tentando reconexão CVM...','yellow')">Erro — clique p/ reconectar</span></div>
+          <div class="stat-row"><div class="stat-lbl">SMS Gateway</div><span class="badge badge-green">Conectado</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🔔 Notificações</div></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:.83rem">Novas transações acima de R$ 100K</span><input type="checkbox" checked style="accent-color:var(--accent)"></label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:.83rem">Propostas de crédito aguardando análise</span><input type="checkbox" checked style="accent-color:var(--accent)"></label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:.83rem">Inadimplência acima do limite</span><input type="checkbox" checked style="accent-color:var(--accent)"></label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:.83rem">Relatórios regulatórios disponíveis</span><input type="checkbox" style="accent-color:var(--accent)"></label>
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:.83rem">Novos clientes cadastrados</span><input type="checkbox" style="accent-color:var(--accent)"></label>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:flex-end">
+            <button class="btn btn-primary" onclick="toast('Preferências salvas!','green')">💾 Salvar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛡️ Segurança</div></div>
+          <div class="stat-row"><div class="stat-lbl">2FA Obrigatório</div><span class="badge badge-green">Ativo</span></div>
+          <div class="stat-row"><div class="stat-lbl">Timeout de Sessão</div><div class="stat-val">8 horas</div></div>
+          <div class="stat-row"><div class="stat-lbl">Tentativas de Login</div><div class="stat-val">Máx. 5</div></div>
+          <div class="stat-row"><div class="stat-lbl">Criptografia</div><div class="stat-val">AES-256 + TLS 1.3</div></div>
+          <div style="margin-top:14px;display:flex;gap:9px">
+            <button class="btn btn-outline" onclick="toast('Abrindo log de auditoria...','blue')">📋 Ver Auditoria</button>
+            <button class="btn btn-danger" onclick="confirmAction('Forçar logout de todas as sessões?',()=>toast('Todas as sessões encerradas!','yellow'))">⇥ Forçar Logout Geral</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-content -->
+</div><!-- /screen-app -->
+
+<!-- ===========================
+     OVERLAY — CADASTRO CLIENTE
+     =========================== -->
+<div class="overlay" id="overlay-cadastro">
+  <div class="overlay-topbar">
+    <div class="logo">FinCore</div>
+    <div style="font-size:.78rem;color:var(--muted);flex:1">Clientes / <span style="color:var(--accent)">Novo Cadastro</span></div>
+    <button class="btn btn-ghost" onclick="saveDraft()">💾 Salvar Rascunho</button>
+    <button class="btn btn-outline" onclick="closeOverlay('overlay-cadastro')">✕ Fechar</button>
+  </div>
+  <div class="cad-layout">
+    <!-- CAD SIDEBAR -->
+    <aside class="cad-sidebar">
+      <div class="cad-sidebar-title">Novo Cadastro</div>
+      <div class="cad-sidebar-sub">Preencha todas as etapas para concluir o cadastro na plataforma.</div>
+      <div class="type-toggle">
+        <div class="type-btn active" id="cad-btn-pf" onclick="cadSetType('PF')"><span class="t-icon">👤</span><div class="t-lbl">Pessoa Física</div><div class="t-sub">CPF</div></div>
+        <div class="type-btn" id="cad-btn-pj" onclick="cadSetType('PJ')"><span class="t-icon">🏢</span><div class="t-lbl">Pessoa Jurídica</div><div class="t-sub">CNPJ</div></div>
+      </div>
+      <div class="stepper" id="cad-stepper">
+        <div class="step active" onclick="cadGoTo(0)"><div class="step-circle" id="csc-0">1</div><div class="step-info"><div class="step-name">Dados Pessoais</div><div class="step-desc">Identificação e contato</div></div></div>
+        <div class="step" onclick="cadGoTo(1)"><div class="step-circle" id="csc-1">2</div><div class="step-info"><div class="step-name">Endereço</div><div class="step-desc">Localização do cliente</div></div></div>
+        <div class="step" onclick="cadGoTo(2)"><div class="step-circle" id="csc-2">3</div><div class="step-info"><div class="step-name">Dados Financeiros</div><div class="step-desc">Renda e produtos</div></div></div>
+        <div class="step" onclick="cadGoTo(3)"><div class="step-circle" id="csc-3">4</div><div class="step-info"><div class="step-name">Documentos KYC</div><div class="step-desc">Validação e compliance</div></div></div>
+        <div class="step" onclick="cadGoTo(4)"><div class="step-circle" id="csc-4">5</div><div class="step-info"><div class="step-name">Revisão Final</div><div class="step-desc">Confirmar e cadastrar</div></div></div>
+      </div>
+      <div class="cad-progress">
+        <div class="cad-prog-lbl"><span>Progresso</span><span id="cad-prog-pct">0%</span></div>
+        <div class="cad-prog-bar"><div class="cad-prog-fill" id="cad-prog-fill" style="width:0%"></div></div>
+      </div>
+    </aside>
+    <!-- CAD MAIN -->
+    <div class="cad-main">
+      <!-- STEP 1 -->
+      <div class="cad-form-step active" id="cad-step-0">
+        <div class="step-tag" id="cad-type-tag">👤 Pessoa Física</div>
+        <div class="page-header"><h2>Dados de Identificação</h2><p>Informações pessoais e de contato do cliente</p></div>
+        <!-- PF -->
+        <div id="cad-pf">
+          <div class="form-grid">
+            <div class="form-group form-full"><label class="f-label">Nome Completo *</label><input class="f-input" id="cad-nome" placeholder="Nome conforme documento oficial"></div>
+            <div class="form-group"><label class="f-label">CPF *</label><div class="input-wrap"><span class="input-icon">🪪</span><input class="f-input ic" id="cad-cpf" placeholder="000.000.000-00" maxlength="14" oninput="mCPF(this)"></div><div class="f-hint">Validado na Receita Federal</div></div>
+            <div class="form-group"><label class="f-label">RG</label><input class="f-input" placeholder="00.000.000-0"></div>
+            <div class="form-group"><label class="f-label">Data de Nascimento *</label><input class="f-input" type="date" id="cad-nasc" max="2007-12-31"></div>
+            <div class="form-group"><label class="f-label">Gênero</label><select class="f-select"><option value="">Selecione</option><option>Masculino</option><option>Feminino</option><option>Outro</option><option>Prefiro não informar</option></select></div>
+            <div class="form-group"><label class="f-label">Estado Civil</label><select class="f-select"><option>Solteiro(a)</option><option>Casado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option><option>União Estável</option></select></div>
+            <div class="form-group"><label class="f-label">Profissão</label><input class="f-input" placeholder="Ex: Engenheiro, Médico..."></div>
+            <div class="form-group"><label class="f-label">Empresa</label><input class="f-input" placeholder="Empresa empregadora"></div>
+          </div>
+          <div class="sec-div"><div class="sec-div-line"></div><span class="sec-div-lbl">Contato</span><div class="sec-div-line"></div></div>
+          <div class="form-grid">
+            <div class="form-group"><label class="f-label">E-mail *</label><div class="input-wrap"><span class="input-icon">✉️</span><input class="f-input ic" id="cad-email" type="email" placeholder="cliente@email.com"></div></div>
+            <div class="form-group"><label class="f-label">E-mail Secundário</label><div class="input-wrap"><span class="input-icon">✉️</span><input class="f-input ic" type="email" placeholder="alternativo@email.com"></div></div>
+            <div class="form-group"><label class="f-label">Celular *</label><div class="input-wrap"><span class="input-icon">📱</span><input class="f-input ic" id="cad-cel" placeholder="(00) 00000-0000" maxlength="15" oninput="mPhone(this)"></div></div>
+            <div class="form-group"><label class="f-label">Telefone Fixo</label><div class="input-wrap"><span class="input-icon">📞</span><input class="f-input ic" placeholder="(00) 0000-0000"></div></div>
+          </div>
+        </div>
+        <!-- PJ -->
+        <div id="cad-pj" style="display:none">
+          <div class="form-grid">
+            <div class="form-group form-full"><label class="f-label">Razão Social *</label><input class="f-input" id="cad-razao" placeholder="Razão social conforme contrato social"></div>
+            <div class="form-group form-full"><label class="f-label">Nome Fantasia</label><input class="f-input" placeholder="Nome fantasia (se houver)"></div>
+            <div class="form-group"><label class="f-label">CNPJ *</label><div class="input-wrap"><span class="input-icon">🪪</span><input class="f-input ic" id="cad-cnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="mCNPJ(this)"></div></div>
+            <div class="form-group"><label class="f-label">Inscrição Estadual</label><input class="f-input" placeholder="IE ou ISENTO"></div>
+            <div class="form-group"><label class="f-label">Data de Fundação *</label><input class="f-input" type="date"></div>
+            <div class="form-group"><label class="f-label">Porte</label><select class="f-select"><option>MEI</option><option>ME</option><option>EPP</option><option>Médio Porte</option><option>Grande Porte</option></select></div>
+          </div>
+          <div class="sec-div"><div class="sec-div-line"></div><span class="sec-div-lbl">Representante Legal</span><div class="sec-div-line"></div></div>
+          <div class="form-grid">
+            <div class="form-group"><label class="f-label">Nome do Representante *</label><input class="f-input" id="cad-rep" placeholder="Nome completo"></div>
+            <div class="form-group"><label class="f-label">CPF do Representante *</label><input class="f-input" placeholder="000.000.000-00" maxlength="14" oninput="mCPF(this)"></div>
+            <div class="form-group"><label class="f-label">E-mail Corporativo *</label><input class="f-input" id="cad-email-pj" type="email" placeholder="rep@empresa.com.br"></div>
+            <div class="form-group"><label class="f-label">Telefone Comercial *</label><input class="f-input" id="cad-tel-pj" placeholder="(00) 00000-0000" oninput="mPhone(this)"></div>
+          </div>
+        </div>
+        <div class="form-nav"><div></div><button class="btn btn-primary" onclick="cadNext()">Próximo: Endereço →</button></div>
+      </div>
+      <!-- STEP 2 -->
+      <div class="cad-form-step" id="cad-step-1">
+        <div class="step-tag">📍 Etapa 2 de 5</div>
+        <div class="page-header"><h2>Endereço</h2><p>Endereço principal e de correspondência</p></div>
+        <div class="alert alert-info">ℹ️ CEP preenchido automaticamente via API dos Correios.</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="f-label">CEP *</label><div class="input-wrap"><span class="input-icon">📫</span><input class="f-input ic" id="cad-cep" placeholder="00000-000" maxlength="9" oninput="mCEP(this)"></div></div>
+          <div class="form-group"><label class="f-label">Tipo de Endereço</label><select class="f-select"><option>Residencial</option><option>Comercial</option><option>Cobrança</option></select></div>
+          <div class="form-group form-full"><label class="f-label">Logradouro *</label><input class="f-input" id="cad-logr" placeholder="Rua, Avenida..."></div>
+          <div class="form-group"><label class="f-label">Número *</label><input class="f-input" id="cad-num" placeholder="Nº"></div>
+          <div class="form-group"><label class="f-label">Complemento</label><input class="f-input" placeholder="Apto, Sala..."></div>
+          <div class="form-group"><label class="f-label">Bairro *</label><input class="f-input" id="cad-bairro" placeholder="Bairro"></div>
+          <div class="form-group"><label class="f-label">Cidade *</label><input class="f-input" id="cad-cidade" placeholder="Cidade"></div>
+          <div class="form-group"><label class="f-label">Estado *</label><select class="f-select" id="cad-estado"><option>SP</option><option>RJ</option><option>MG</option><option>RS</option><option>PR</option><option>SC</option><option>BA</option><option>CE</option><option>PE</option><option>GO</option><option>DF</option><option>AM</option><option>PA</option></select></div>
+        </div>
+        <div class="form-nav"><button class="btn btn-outline" onclick="cadPrev()">← Voltar</button><button class="btn btn-primary" onclick="cadNext()">Próximo: Financeiro →</button></div>
+      </div>
+      <!-- STEP 3 -->
+      <div class="cad-form-step" id="cad-step-2">
+        <div class="step-tag">💰 Etapa 3 de 5</div>
+        <div class="page-header"><h2>Dados Financeiros</h2><p>Perfil financeiro, segmento e produtos de interesse</p></div>
+        <div class="form-grid" id="cad-fin-pf">
+          <div class="form-group"><label class="f-label">Renda Mensal Bruta *</label><div class="input-wrap"><span class="input-icon" style="font-size:.72rem;font-weight:700">R$</span><input class="f-input ic" id="cad-renda" placeholder="0.000,00" oninput="updateScore()"></div></div>
+          <div class="form-group"><label class="f-label">Patrimônio Estimado</label><div class="input-wrap"><span class="input-icon" style="font-size:.72rem;font-weight:700">R$</span><input class="f-input ic" placeholder="0.000,00"></div></div>
+        </div>
+        <div class="form-grid" id="cad-fin-pj" style="display:none">
+          <div class="form-group"><label class="f-label">Faturamento Mensal *</label><div class="input-wrap"><span class="input-icon" style="font-size:.72rem;font-weight:700">R$</span><input class="f-input ic" placeholder="0.000.000,00"></div></div>
+          <div class="form-group"><label class="f-label">Nº de Funcionários</label><input class="f-input" type="number" placeholder="0"></div>
+        </div>
+        <div class="sec-div"><div class="sec-div-line"></div><span class="sec-div-lbl">Segmento</span><div class="sec-div-line"></div></div>
+        <div class="radio-group" style="margin-bottom:18px" id="cad-seg-group">
+          <label class="radio-card" onclick="selRad(this,'cad-seg-group')"><input type="radio" name="seg"><div class="r-dot"></div><div><div class="r-lbl">Standard</div><div class="r-sub">Produtos básicos</div></div></label>
+          <label class="radio-card sel" onclick="selRad(this,'cad-seg-group')"><input type="radio" name="seg" checked><div class="r-dot"></div><div><div class="r-lbl">Premium</div><div class="r-sub">Benefícios exclusivos</div></div></label>
+          <label class="radio-card" onclick="selRad(this,'cad-seg-group')"><input type="radio" name="seg"><div class="r-dot"></div><div><div class="r-lbl">Investidor</div><div class="r-sub">Foco em carteira</div></div></label>
+          <label class="radio-card" onclick="selRad(this,'cad-seg-group')"><input type="radio" name="seg"><div class="r-dot"></div><div><div class="r-lbl">Corporativo</div><div class="r-sub">Grandes empresas</div></div></label>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="f-label">Perfil Investidor</label><select class="f-select"><option>Conservador</option><option selected>Moderado</option><option>Arrojado</option><option>Agressivo</option></select></div>
+          <div class="form-group"><label class="f-label">Objetivo Principal</label><select class="f-select"><option>Reserva de Emergência</option><option>Investimentos</option><option>Crédito</option><option>Conta Corrente PJ</option></select></div>
+        </div>
+        <div class="sec-div"><div class="sec-div-line"></div><span class="sec-div-lbl">Score de Crédito Preliminar</span><div class="sec-div-line"></div></div>
+        <div class="card-sm" style="margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:.78rem;color:var(--label)">Score estimado</span><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--accent)" id="cad-score-val">680</span></div>
+          <div class="score-bar"><div class="score-marker" id="cad-score-marker" style="left:56%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:.62rem;color:var(--muted);margin-top:5px"><span>0</span><span>400 — Regular</span><span>700 — Bom</span><span>1000</span></div>
+          <div style="margin-top:8px;font-size:.72rem;color:var(--muted)">🔍 Score definitivo consultado no SPC/Serasa após confirmação.</div>
+        </div>
+        <div class="form-nav"><button class="btn btn-outline" onclick="cadPrev()">← Voltar</button><button class="btn btn-primary" onclick="cadNext()">Próximo: Documentos →</button></div>
+      </div>
+      <!-- STEP 4 -->
+      <div class="cad-form-step" id="cad-step-3">
+        <div class="step-tag">📄 Etapa 4 de 5</div>
+        <div class="page-header"><h2 id="cad-kyc-title">Documentos KYC — Pessoa Física</h2><p>Envie os documentos para validação BACEN/LGPD</p></div>
+        <div class="alert alert-warn">⚠️ Documentos devem ser legíveis, válidos e emitidos há menos de 5 anos.</div>
+        <div id="cad-docs-pf">
+          <div class="upload-grid">
+            <div class="upload-zone" onclick="fakeUp(this,'RG / CNH — Frente')"><div class="upload-icon">🪪</div><div class="upload-title">RG ou CNH — Frente *</div><div class="upload-sub">JPG, PNG ou PDF · Máx. 5MB</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'RG / CNH — Verso')"><div class="upload-icon">🪪</div><div class="upload-title">RG ou CNH — Verso *</div><div class="upload-sub">JPG, PNG ou PDF · Máx. 5MB</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Comprovante de Renda')"><div class="upload-icon">📋</div><div class="upload-title">Comprovante de Renda *</div><div class="upload-sub">Holerite ou DECORE · Máx. 5MB</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Selfie com Documento')"><div class="upload-icon">🤳</div><div class="upload-title">Selfie com Documento *</div><div class="upload-sub">Prova de vida · JPG ou PNG</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Comprovante de Endereço')"><div class="upload-icon">🏠</div><div class="upload-title">Comprovante de Endereço</div><div class="upload-sub">Conta de luz/água · Máx. 5MB</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Declaração de IR')"><div class="upload-icon">📊</div><div class="upload-title">Declaração de IR</div><div class="upload-sub">Último exercício · PDF</div></div>
+          </div>
+        </div>
+        <div id="cad-docs-pj" style="display:none">
+          <div class="upload-grid">
+            <div class="upload-zone" onclick="fakeUp(this,'Contrato Social')"><div class="upload-icon">📃</div><div class="upload-title">Contrato Social *</div><div class="upload-sub">PDF · Última alteração</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Cartão CNPJ')"><div class="upload-icon">🪪</div><div class="upload-title">Cartão CNPJ *</div><div class="upload-sub">Receita Federal · PDF</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Balanço Patrimonial')"><div class="upload-icon">📊</div><div class="upload-title">Balanço Patrimonial *</div><div class="upload-sub">Último exercício · PDF</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Comprovante Endereço PJ')"><div class="upload-icon">🏢</div><div class="upload-title">Comprovante Endereço *</div><div class="upload-sub">Da sede · Máx. 3 meses</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Doc. Representante')"><div class="upload-icon">👤</div><div class="upload-title">Doc. do Representante *</div><div class="upload-sub">RG ou CNH com CPF</div></div>
+            <div class="upload-zone" onclick="fakeUp(this,'Procuração')"><div class="upload-icon">📜</div><div class="upload-title">Procuração (se aplicável)</div><div class="upload-sub">Com firma reconhecida</div></div>
+          </div>
+        </div>
+        <div class="form-nav"><button class="btn btn-outline" onclick="cadPrev()">← Voltar</button><button class="btn btn-primary" onclick="cadNext()">Próximo: Revisão →</button></div>
+      </div>
+      <!-- STEP 5 -->
+      <div class="cad-form-step" id="cad-step-4">
+        <div class="step-tag">✅ Revisão Final — Etapa 5 de 5</div>
+        <div class="page-header"><h2>Revisão Final</h2><p>Confirme as informações antes de finalizar o cadastro</p></div>
+        <div class="alert alert-success">✅ Todos os campos obrigatórios preenchidos. Revise e confirme.</div>
+        <div class="review-sec"><div class="review-title-lbl">📋 Identificação</div>
+          <div class="review-grid">
+            <div class="review-item"><div class="review-key">Tipo</div><div class="review-val" id="rev-tipo">Pessoa Física</div></div>
+            <div class="review-item"><div class="review-key">Nome / Razão Social</div><div class="review-val" id="rev-nome">—</div></div>
+            <div class="review-item"><div class="review-key">CPF / CNPJ</div><div class="review-val" id="rev-doc">—</div></div>
+            <div class="review-item"><div class="review-key">E-mail</div><div class="review-val" id="rev-email">—</div></div>
+            <div class="review-item"><div class="review-key">Celular</div><div class="review-val" id="rev-cel">—</div></div>
+            <div class="review-item"><div class="review-key">Endereço (CEP)</div><div class="review-val" id="rev-cep">—</div></div>
+          </div>
+        </div>
+        <div class="review-sec"><div class="review-title-lbl">💰 Financeiro</div>
+          <div class="review-grid">
+            <div class="review-item"><div class="review-key">Renda / Faturamento</div><div class="review-val" id="rev-renda">—</div></div>
+            <div class="review-item"><div class="review-key">Segmento</div><div class="review-val" id="rev-seg">Premium</div></div>
+            <div class="review-item"><div class="review-key">Score Preliminar</div><div class="review-val accent-t" id="rev-score">680 — Bom</div></div>
+            <div class="review-item"><div class="review-key">Perfil Investidor</div><div class="review-val">Moderado</div></div>
+          </div>
+        </div>
+        <div class="sec-div"><div class="sec-div-line"></div><span class="sec-div-lbl">Termos LGPD</span><div class="sec-div-line"></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px">
+          <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:.81rem;line-height:1.5"><input type="checkbox" id="cad-t1" style="accent-color:var(--accent);margin-top:2px;flex-shrink:0"> Declaro que as informações são verdadeiras e autorizo consulta à Receita Federal, SPC e Serasa.</label>
+          <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:.81rem;line-height:1.5"><input type="checkbox" id="cad-t2" style="accent-color:var(--accent);margin-top:2px;flex-shrink:0"> Li e concordo com os <span style="color:var(--accent)">Termos de Uso</span> e <span style="color:var(--accent)">Política de Privacidade</span> (LGPD — Lei nº 13.709/2018).</label>
+          <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:.81rem;line-height:1.5"><input type="checkbox" id="cad-t3" style="accent-color:var(--accent);margin-top:2px;flex-shrink:0"> Autorizo comunicações por e-mail, SMS e notificações push.</label>
+        </div>
+        <div class="form-nav"><button class="btn btn-outline" onclick="cadPrev()">← Voltar</button><button class="btn btn-primary" style="padding:11px 28px" onclick="cadFinalizar()">✓ Confirmar Cadastro</button></div>
+      </div>
+      <!-- SUCCESS -->
+      <div class="cad-form-step" id="cad-step-5">
+        <div class="success-screen">
+          <div class="success-icon">✓</div>
+          <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;margin-bottom:8px">Cadastro realizado!</h2>
+          <p style="color:var(--muted);font-size:.88rem;max-width:400px;margin:0 auto">Cliente cadastrado com sucesso na plataforma FinCore. E-mail de confirmação enviado.</p>
+          <div class="success-id-box" id="cad-success-id">#00149 — Novo Cliente</div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+            <div class="card-sm" style="text-align:left"><div class="review-key">Status</div><div><span class="badge badge-yellow">⏳ Em Análise</span></div></div>
+            <div class="card-sm" style="text-align:left"><div class="review-key">Prazo</div><div style="font-weight:600">Até 24h úteis</div></div>
+            <div class="card-sm" style="text-align:left"><div class="review-key">Score</div><div class="accent-t" style="font-weight:600" id="cad-final-score">680 — Bom</div></div>
+          </div>
+          <div style="display:flex;gap:9px;justify-content:center;margin-top:22px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="cadReset()">＋ Novo Cadastro</button>
+            <button class="btn btn-outline" onclick="closeOverlay('overlay-cadastro');showPage('clientes')">👥 Ver Clientes</button>
+            <button class="btn btn-outline" onclick="closeOverlay('overlay-cadastro')">✕ Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===========================
+     OVERLAY — DETALHE CLIENTE
+     =========================== -->
+<div class="overlay" id="overlay-detalhe-cli">
+  <div class="overlay-topbar">
+    <div class="logo">FinCore</div>
+    <div style="font-size:.78rem;color:var(--muted);flex:1">Clientes / <span style="color:var(--accent)" id="det-breadcrumb">Detalhe</span></div>
+    <button class="btn btn-outline btn-sm" onclick="toast('Exportando ficha PDF...','green')">📄 Exportar</button>
+    <button class="btn btn-outline" onclick="closeOverlay('overlay-detalhe-cli')">✕ Fechar</button>
+  </div>
+  <div class="overlay-content">
+    <div id="det-content"></div>
+  </div>
+</div>
+
+<!-- ===========================
+     MODAIS
+     =========================== -->
+<!-- Nova Transação -->
+<div class="modal-overlay" id="modal-nova-txn">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title">➕ Nova Transação</div><button class="modal-close" onclick="closeModal('modal-nova-txn')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="f-label">Tipo de Operação</label><select class="f-select" id="txn-tipo-new"><option>PIX</option><option>TED</option><option>DOC</option><option>Boleto</option><option>Empréstimo</option><option>Investimento</option></select></div>
+        <div class="form-group"><label class="f-label">Conta de Origem</label><select class="f-select" id="txn-origem-new"></select></div>
+        <div class="form-group"><label class="f-label">Destino / Beneficiário</label><input class="f-input" id="txn-dest-new" placeholder="Nome ou banco destino"></div>
+        <div class="form-group"><label class="f-label">Valor (R$)</label><input class="f-input" id="txn-val-new" type="number" placeholder="0,00" min="0.01"></div>
+        <div class="form-group"><label class="f-label">Data</label><input class="f-input" id="txn-data-new" type="date"></div>
+        <div class="form-group"><label class="f-label">Status Inicial</label><select class="f-select" id="txn-status-new"><option>Análise</option><option>Aprovado</option></select></div>
+        <div class="form-group form-full"><label class="f-label">Observação</label><textarea class="f-textarea" id="txn-obs-new" placeholder="Detalhes da operação..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-nova-txn')">Cancelar</button><button class="btn btn-primary" onclick="addTxn()">✓ Registrar</button></div>
+  </div>
+</div>
+
+<!-- Nova Conta -->
+<div class="modal-overlay" id="modal-nova-conta">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title">🏦 Abrir Nova Conta</div><button class="modal-close" onclick="closeModal('modal-nova-conta')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="f-label">Titular</label><select class="f-select" id="conta-titular-new"></select></div>
+        <div class="form-group"><label class="f-label">Tipo de Conta</label><select class="f-select" id="conta-tipo-new"><option>Corrente PF</option><option>Corrente PJ</option><option>Poupança</option><option>CDB</option></select></div>
+        <div class="form-group"><label class="f-label">Agência</label><input class="f-input" id="conta-ag-new" value="001"></div>
+        <div class="form-group"><label class="f-label">Saldo Inicial (R$)</label><input class="f-input" id="conta-saldo-new" type="number" value="0" min="0"></div>
+        <div class="form-group"><label class="f-label">Limite Especial (R$)</label><input class="f-input" id="conta-limite-new" type="number" value="0" min="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-nova-conta')">Cancelar</button><button class="btn btn-primary" onclick="addConta()">✓ Abrir Conta</button></div>
+  </div>
+</div>
+
+<!-- Nova Proposta -->
+<div class="modal-overlay" id="modal-nova-proposta">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title">💳 Nova Proposta de Crédito</div><button class="modal-close" onclick="closeModal('modal-nova-proposta')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full"><label class="f-label">Cliente</label><select class="f-select" id="prop-cli-new"></select></div>
+        <div class="form-group"><label class="f-label">Modalidade</label><select class="f-select" id="prop-mod-new"><option>Crédito Pessoal</option><option>Capital de Giro</option><option>Financiamento</option><option>Crédito Imobiliário</option><option>Consignado</option></select></div>
+        <div class="form-group"><label class="f-label">Valor Solicitado (R$)</label><input class="f-input" id="prop-val-new" type="number" placeholder="0,00"></div>
+        <div class="form-group"><label class="f-label">Nº de Parcelas</label><input class="f-input" id="prop-parc-new" type="number" placeholder="12" min="1" max="360"></div>
+        <div class="form-group"><label class="f-label">Taxa de Juros (% a.m.)</label><input class="f-input" id="prop-taxa-new" type="number" placeholder="1,5" step="0.1"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-nova-proposta')">Cancelar</button><button class="btn btn-primary" onclick="addProposta()">✓ Registrar Proposta</button></div>
+  </div>
+</div>
+
+<!-- Novo Usuário -->
+<div class="modal-overlay" id="modal-novo-usuario">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title">🔐 Novo Usuário</div><button class="modal-close" onclick="closeModal('modal-novo-usuario')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="f-label">Nome Completo</label><input class="f-input" id="usr-nome-new" placeholder="Nome completo"></div>
+        <div class="form-group"><label class="f-label">E-mail</label><input class="f-input" id="usr-email-new" type="email" placeholder="usuario@fincore.com"></div>
+        <div class="form-group"><label class="f-label">Perfil de Acesso</label><select class="f-select" id="usr-perfil-new"><option>Analista</option><option>Gerente</option><option>Consultor</option><option>Administrador</option></select></div>
+        <div class="form-group"><label class="f-label">Senha Temporária</label><input class="f-input" type="password" id="usr-senha-new" placeholder="Mínimo 8 caracteres"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-novo-usuario')">Cancelar</button><button class="btn btn-primary" onclick="addUsuario()">✓ Criar Usuário</button></div>
+  </div>
+</div>
+
+<!-- Detalhe Transação -->
+<div class="modal-overlay" id="modal-det-txn">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title" id="modal-det-txn-title">Detalhe da Transação</div><button class="modal-close" onclick="closeModal('modal-det-txn')">✕</button></div>
+    <div class="modal-body" id="modal-det-txn-body"></div>
+    <div class="modal-footer" id="modal-det-txn-footer"></div>
+  </div>
+</div>
+
+<!-- Confirmação -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal-box" style="width:400px">
+    <div class="modal-header"><div class="modal-title">⚠️ Confirmar Ação</div><button class="modal-close" onclick="closeModal('modal-confirm')">✕</button></div>
+    <div class="modal-body"><p id="confirm-msg" style="font-size:.87rem;line-height:1.6;color:var(--label)"></p></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modal-confirm')">Cancelar</button><button class="btn btn-danger" id="confirm-ok-btn">Confirmar</button></div>
+  </div>
+</div>
+
+<!-- Notificações -->
+<div class="modal-overlay" id="modal-notifs">
+  <div class="modal-box" style="width:400px;max-height:80vh">
+    <div class="modal-header"><div class="modal-title">🔔 Notificações</div><button class="modal-close" onclick="closeModal('modal-notifs')">✕</button></div>
+    <div class="modal-body" id="notifs-body"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="clearNotifs()">Marcar todas como lidas</button><button class="btn btn-outline" onclick="closeModal('modal-notifs')">Fechar</button></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ==================================================
+     JAVASCRIPT — DATA LAYER + FULL LOGIC
+     ================================================== -->
+<script>
+'use strict';
+
+// ==================== DATABASE ====================
+const DB = {
+  currentUser: null,
+  clientes: [
+    {id:'00142',tipo:'PF',nome:'João Pedro Mendes',doc:'321.456.789-00',email:'joao@email.com',cel:'(11) 99800-1234',segmento:'Premium',saldo:84200,score:820,status:'Ativo',data:'2023-03-15'},
+    {id:'00143',tipo:'PJ',nome:'Tech Solutions Ltda',doc:'12.345.678/0001-99',email:'contato@tech.com.br',cel:'(11) 3200-0000',segmento:'Corporativo',saldo:1240000,score:740,status:'Ativo',data:'2022-08-20'},
+    {id:'00144',tipo:'PF',nome:'Ana Lima Santos',doc:'543.210.876-88',email:'ana.lima@email.com',cel:'(21) 98700-5500',segmento:'Investidor',saldo:312000,score:790,status:'Ativo',data:'2021-11-10'},
+    {id:'00145',tipo:'PJ',nome:'Grupo Alfa S.A.',doc:'88.765.432/0001-44',email:'financeiro@alfa.com.br',cel:'(11) 3100-2200',segmento:'Corporativo',saldo:-48000,score:420,status:'Inadimplente',data:'2020-05-01'},
+    {id:'00146',tipo:'PF',nome:'Carlos Eduardo Rocha',doc:'789.123.456-01',email:'carlos@email.com',cel:'(31) 97600-3300',segmento:'Standard',saldo:18400,score:650,status:'Inativo',data:'2024-01-08'},
+    {id:'00147',tipo:'PF',nome:'Maria Costa Ferreira',doc:'111.222.333-44',email:'maria@email.com',cel:'(85) 98500-4400',segmento:'Premium',saldo:55000,score:760,status:'Ativo',data:'2023-07-22'},
+    {id:'00148',tipo:'PJ',nome:'Omega Comércio Ltda',doc:'55.444.333/0001-22',email:'admin@omega.com',cel:'(11) 2100-9900',segmento:'Standard',saldo:8900,score:580,status:'Ativo',data:'2024-03-14'},
+  ],
+  contas: [
+    {id:'C001',numero:'0001-2345-6',agencia:'001',titular:'João Pedro Mendes',tipo:'Corrente PF',saldo:84200,limite:20000,status:'Ativa'},
+    {id:'C002',numero:'0001-8821-0',agencia:'001',titular:'Tech Solutions Ltda',tipo:'Corrente PJ',saldo:1240000,limite:500000,status:'Ativa'},
+    {id:'C003',numero:'0001-4490-3',agencia:'002',titular:'Ana Lima Santos',tipo:'Poupança',saldo:98400,limite:0,status:'Ativa'},
+    {id:'C004',numero:'0002-1122-9',agencia:'002',titular:'Grupo Alfa S.A.',tipo:'Corrente PJ',saldo:-48000,limite:100000,status:'Bloqueada'},
+    {id:'C005',numero:'0003-7890-1',agencia:'001',titular:'Maria Costa Ferreira',tipo:'CDB',saldo:55000,limite:0,status:'Ativa'},
+  ],
+  transacoes: [
+    {id:'TXN-48821',tipo:'TED',origem:'João P. Mendes',destino:'Banco do Brasil',valor:15800,data:'16/04 09:14',status:'Aprovado'},
+    {id:'TXN-48820',tipo:'Empréstimo',origem:'FinCore',destino:'Tech Solutions',valor:-240000,data:'16/04 08:55',status:'Análise'},
+    {id:'TXN-48819',tipo:'PIX',origem:'Ana Lima',destino:'Carlos Eduardo',valor:3200,data:'15/04 18:02',status:'Aprovado'},
+    {id:'TXN-48818',tipo:'Empréstimo',origem:'FinCore',destino:'Grupo Alfa S.A.',valor:-1200000,data:'15/04 14:30',status:'Recusado'},
+    {id:'TXN-48817',tipo:'DOC',origem:'Maria Costa',destino:'Santander',valor:9700,data:'15/04 11:20',status:'Aprovado'},
+    {id:'TXN-48816',tipo:'PIX',origem:'Omega Comércio',destino:'Fornecedor X',valor:4500,data:'14/04 16:40',status:'Análise'},
+    {id:'TXN-48815',tipo:'TED',origem:'Carlos Eduardo',destino:'Caixa Econômica',valor:2100,data:'14/04 10:05',status:'Aprovado'},
+    {id:'TXN-48814',tipo:'Boleto',origem:'João P. Mendes',destino:'Concessionária',valor:350,data:'13/04 09:00',status:'Aprovado'},
+    {id:'TXN-48813',tipo:'Investimento',origem:'Ana Lima',destino:'CDB FinCore',valor:50000,data:'12/04 14:22',status:'Aprovado'},
+    {id:'TXN-48812',tipo:'TED',origem:'Tech Solutions',destino:'Fornecedor Y',valor:85000,data:'11/04 08:30',status:'Análise'},
+    {id:'TXN-48811',tipo:'PIX',origem:'Maria Costa',destino:'João P. Mendes',valor:1200,data:'10/04 20:15',status:'Aprovado'},
+    {id:'TXN-48810',tipo:'Empréstimo',origem:'FinCore',destino:'Omega Comércio',valor:30000,data:'09/04 11:00',status:'Análise'},
+  ],
+  credito: [
+    {id:'CR-8812',cliente:'João P. Mendes',modalidade:'Crédito Pessoal',valor:30000,score:820,parcelas:36,valorParc:964,status:'Aprovado'},
+    {id:'CR-8813',cliente:'Tech Solutions',modalidade:'Capital de Giro',valor:500000,score:740,parcelas:24,valorParc:24100,status:'Análise'},
+    {id:'CR-8814',cliente:'Grupo Alfa S.A.',modalidade:'Financiamento',valor:1200000,score:420,parcelas:0,valorParc:0,status:'Recusado'},
+    {id:'CR-8815',cliente:'Maria Costa',modalidade:'Crédito Imobiliário',valor:380000,score:790,parcelas:240,valorParc:2840,status:'Análise'},
+    {id:'CR-8816',cliente:'Ana Lima',modalidade:'Consignado',valor:15000,score:790,parcelas:24,valorParc:750,status:'Aprovado'},
+  ],
+  usuarios: [
+    {id:'U001',nome:'Admin Geral',email:'admin@fincore.com',perfil:'Administrador',ultimoAcesso:'Agora',status:'Online',avatar:'AD'},
+    {id:'U002',nome:'Lucas Oliveira',email:'lucas@fincore.com',perfil:'Gerente',ultimoAcesso:'Há 2h',status:'Ativo',avatar:'LO'},
+    {id:'U003',nome:'Fernanda Castro',email:'fcastro@fincore.com',perfil:'Analista',ultimoAcesso:'Ontem',status:'Ativo',avatar:'FC'},
+    {id:'U004',nome:'Ricardo Borges',email:'rborges@fincore.com',perfil:'Consultor',ultimoAcesso:'3 dias',status:'Inativo',avatar:'RB'},
+  ],
+  notificacoes: [
+    {id:1,msg:'12 transações aguardando aprovação',tipo:'warn',lida:false,hora:'08:30'},
+    {id:2,msg:'Novo cliente cadastrado: Maria Costa',tipo:'info',lida:false,hora:'08:15'},
+    {id:3,msg:'Proposta CR-8813 aguarda análise',tipo:'warn',lida:false,hora:'07:50'},
+    {id:4,msg:'Relatório DRE Abril disponível',tipo:'success',lida:true,hora:'07:00'},
+    {id:5,msg:'Erro na integração CVM — verificar',tipo:'danger',lida:false,hora:'06:45'},
+  ],
+  nextCliId: 149,
+  nextTxnId: 48822,
+  nextContaId: 6,
+  nextCredId: 8817,
+};
+
+// ==================== AUTH ====================
+let timerInt;
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-err');
+  err.classList.remove('show');
+  btn.textContent = '⏳ Verificando...';
+  btn.disabled = true;
+  setTimeout(()=>{
+    if(email && pass.length>=6){
+      DB.currentUser = DB.usuarios.find(u=>u.email===email)||DB.usuarios[0];
+      document.getElementById('twofa-email').textContent = email.replace(/(.{3}).+(@.+)/,'$1****$2');
+      document.getElementById('screen-login').style.display='none';
+      document.getElementById('screen-2fa').style.display='flex';
+      startOtpTimer();
+      document.querySelectorAll('.otp-input')[0].focus();
+    } else {
+      err.classList.add('show');
+      btn.textContent='🔐 Entrar no Sistema';
+      btn.disabled=false;
+    }
+  },1200);
+}
+function startOtpTimer(){
+  let s=120;
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    s--;
+    const el=document.getElementById('twofa-timer');
+    if(el) el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    if(s<=0){clearInterval(timerInt);}
+  },1000);
+}
+function otpNext(el,idx){
+  if(el.value.length===1){
+    const inputs=document.querySelectorAll('.otp-input');
+    if(idx<5) inputs[idx+1].focus();
+    if([...inputs].every(i=>i.value!='')) verify2FA();
+  }
+}
+function otpBack(e,el,idx){
+  if(e.key==='Backspace'&&!el.value&&idx>0){
+    document.querySelectorAll('.otp-input')[idx-1].focus();
+  }
+}
+function verify2FA(){
+  clearInterval(timerInt);
+  const btn=document.querySelector('#screen-2fa .login-btn');
+  btn.textContent='⏳ Autenticando...';
+  btn.disabled=true;
+  setTimeout(()=>{
+    document.getElementById('screen-2fa').style.display='none';
+    document.getElementById('screen-app').style.display='block';
+    initApp();
+  },1000);
+}
+function goLogin(){
+  clearInterval(timerInt);
+  document.getElementById('screen-2fa').style.display='none';
+  document.getElementById('screen-login').style.display='flex';
+  document.getElementById('login-btn').textContent='🔐 Entrar no Sistema';
+  document.getElementById('login-btn').disabled=false;
+}
+function doLogout(){
+  confirmAction('Deseja encerrar sua sessão?',()=>{
+    document.getElementById('screen-app').style.display='none';
+    document.getElementById('screen-login').style.display='flex';
+    document.getElementById('login-btn').disabled=false;
+    document.getElementById('login-btn').textContent='🔐 Entrar no Sistema';
+    document.getElementById('login-err').classList.remove('show');
+    document.querySelectorAll('.otp-input').forEach(i=>i.value='');
+    toast('Sessão encerrada com segurança.','blue');
+  });
+}
+function togglePass(){
+  const i=document.getElementById('login-pass');
+  i.type=i.type==='password'?'text':'password';
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const ls=document.getElementById('screen-login');
+    if(ls&&ls.style.display!=='none') doLogin();
+  }
+});
+
+// ==================== INIT APP ====================
+function initApp(){
+  if(DB.currentUser){
+    document.getElementById('sidebar-name').textContent=DB.currentUser.nome;
+    document.getElementById('sidebar-role').textContent=DB.currentUser.perfil;
+    document.getElementById('sidebar-avatar').textContent=DB.currentUser.avatar;
+  }
+  renderDashTxn();
+  renderClientes();
+  renderContas();
+  renderTxn();
+  renderCredito();
+  renderUsuarios();
+  populateSelectores();
+  updateKPIs();
+}
+
+// ==================== NAVIGATION ====================
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById('page-'+id);
+  if(p) p.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else {
+    const ni=document.querySelector(`[data-page="${id}"]`);
+    if(ni) ni.classList.add('active');
+  }
+  const titles={dashboard:'Dashboard',clientes:'Gestão de Clientes',contas:'Contas & Saldos',transacoes:'Transações',investimentos:'Investimentos',credito:'Crédito & Empréstimos',relatorios:'Relatórios & Analytics',usuarios:'Usuários & Acesso',config:'Configurações'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+}
+
+// ==================== MODAIS ====================
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+function openOverlay(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeOverlay(id){
+  document.getElementById(id).classList.remove('open');
+}
+function confirmAction(msg,cb){
+  document.getElementById('confirm-msg').textContent=msg;
+  document.getElementById('confirm-ok-btn').onclick=()=>{closeModal('modal-confirm');cb();};
+  openModal('modal-confirm');
+}
+function showNotifs(){
+  const body=document.getElementById('notifs-body');
+  body.innerHTML=DB.notificacoes.map(n=>`
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);opacity:${n.lida?.6:1}">
+      <span style="font-size:1.1rem">${n.tipo==='warn'?'⚠️':n.tipo==='success'?'✅':n.tipo==='danger'?'🔴':'ℹ️'}</span>
+      <div style="flex:1"><div style="font-size:.81rem">${n.msg}</div><div style="font-size:.68rem;color:var(--muted);margin-top:2px">${n.hora}</div></div>
+      ${!n.lida?'<span class="badge badge-blue" style="font-size:.6rem">Nova</span>':''}
+    </div>`).join('');
+  openModal('modal-notifs');
+}
+function clearNotifs(){
+  DB.notificacoes.forEach(n=>n.lida=true);
+  document.querySelector('.notif-dot').style.display='none';
+  showNotifs();
+  toast('Notificações marcadas como lidas','green');
+}
+
+// ==================== TOASTS ====================
+function toast(msg,type='green'){
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  const icons={green:'✅',red:'❌',blue:'ℹ️',yellow:'⚠️'};
+  t.innerHTML=`<span>${icons[type]||'✅'}</span><span>${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(110px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3500);
+}
+
+// ==================== GLOBAL SEARCH ====================
+function globalSearch(q){
+  if(!q) return;
+  const r=DB.clientes.find(c=>c.nome.toLowerCase().includes(q.toLowerCase())||c.doc.includes(q));
+  if(r){showPage('clientes');toast(`Resultado: ${r.nome}`,'blue');}
+}
+
+// ==================== KPIs ====================
+function updateKPIs(){
+  const ativos=DB.clientes.filter(c=>c.status==='Ativo').length;
+  document.getElementById('kpi-clientes').textContent=ativos.toLocaleString('pt-BR');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashTxn(){
+  const body=document.getElementById('dash-txn-body');
+  if(!body) return;
+  body.innerHTML=DB.transacoes.slice(0,5).map(t=>`
+    <tr>
+      <td><div class="td-bold">${t.origem}</div></td>
+      <td>${t.tipo}</td>
+      <td class="${t.valor>0?'green-t':'red-t'} number">${fmtVal(t.valor)}</td>
+      <td>${statusBadge(t.status)}</td>
+    </tr>`).join('');
+}
+
+// ==================== CLIENTES ====================
+let cliPage=1, cliPageSize=7;
+function renderClientes(data){
+  const src=data||DB.clientes;
+  const body=document.getElementById('clientes-body');
+  if(!body) return;
+  const start=(cliPage-1)*cliPageSize, end=start+cliPageSize;
+  const page=src.slice(start,end);
+  body.innerHTML=page.map(c=>`
+    <tr>
+      <td><span class="number muted-t">#${c.id}</span></td>
+      <td><div class="td-bold">${c.nome}</div><div class="td-sub">${c.email}</div></td>
+      <td>${c.tipo==='PF'?'<span class="badge badge-blue">PF</span>':'<span class="badge badge-yellow">PJ</span>'}</td>
+      <td class="number">${c.doc}</td>
+      <td>${c.segmento}</td>
+      <td class="number ${c.saldo>=0?'green-t':'red-t'}">${fmtVal(c.saldo)}</td>
+      <td>${scoreBadge(c.score)}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-outline btn-sm" onclick="openDetalhe('${c.id}')">👁 Ver</button>
+        <button class="btn btn-ghost btn-sm" onclick="editCliente('${c.id}')">✏️</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="confirmAction('Remover cliente ${c.nome}?',()=>removeCliente('${c.id}'))">🗑</button>
+      </td>
+    </tr>`).join('');
+  // pagination
+  const pages=Math.ceil(src.length/cliPageSize);
+  document.getElementById('cli-page-info').textContent=`Exibindo ${start+1}–${Math.min(end,src.length)} de ${src.length} clientes`;
+  document.getElementById('cli-page-btns').innerHTML=Array.from({length:pages},(_,i)=>`<button class="page-btn ${i+1===cliPage?'active-page':''}" onclick="cliGoPage(${i+1})">${i+1}</button>`).join('');
+}
+function cliGoPage(p){cliPage=p;renderClientes();}
+function filterClientes(){
+  cliPage=1;
+  const q=document.getElementById('cli-search').value.toLowerCase();
+  const ft=document.getElementById('cli-filter-tipo').value;
+  const fs=document.getElementById('cli-filter-status').value;
+  renderClientes(DB.clientes.filter(c=>
+    (!q||(c.nome+c.doc+c.email).toLowerCase().includes(q))&&
+    (!ft||c.tipo===ft)&&
+    (!fs||c.status===fs)
+  ));
+}
+function removeCliente(id){
+  const idx=DB.clientes.findIndex(c=>c.id===id);
+  if(idx>-1){DB.clientes.splice(idx,1);renderClientes();updateKPIs();toast('Cliente removido','yellow');}
+}
+function editCliente(id){
+  const c=DB.clientes.find(x=>x.id===id);
+  if(!c) return;
+  toast(`Editando: ${c.nome}`,'blue');
+}
+function openDetalhe(id){
+  const c=DB.clientes.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('det-breadcrumb').textContent=c.nome;
+  const txns=DB.transacoes.filter(t=>t.origem.includes(c.nome.split(' ')[0])||t.destino.includes(c.nome.split(' ')[0]));
+  document.getElementById('det-content').innerHTML=`
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:24px">
+      <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:#000">${c.nome.split(' ').slice(0,2).map(w=>w[0]).join('')}</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem">${c.nome}</div>
+        <div style="color:var(--muted);font-size:.82rem">${c.email} · ${c.cel}</div>
+        <div style="margin-top:6px;display:flex;gap:6px">${c.tipo==='PF'?'<span class="badge badge-blue">PF</span>':'<span class="badge badge-yellow">PJ</span>'} ${statusBadge(c.status)} <span class="badge badge-gray">${c.segmento}</span></div>
+      </div>
+    </div>
+    <div class="detail-grid" style="margin-bottom:20px">
+      <div class="detail-item"><div class="detail-key">Documento</div><div class="detail-val number">${c.doc}</div></div>
+      <div class="detail-item"><div class="detail-key">Saldo</div><div class="detail-val number ${c.saldo>=0?'green-t':'red-t'}">${fmtVal(c.saldo)}</div></div>
+      <div class="detail-item"><div class="detail-key">Score de Crédito</div><div class="detail-val">${scoreBadge(c.score)} ${c.score}</div></div>
+      <div class="detail-item"><div class="detail-key">Cadastro</div><div class="detail-val">${c.data}</div></div>
+    </div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px">Últimas Transações</div>
+    ${txns.length?`<table><thead><tr><th>ID</th><th>Tipo</th><th>Valor</th><th>Data</th><th>Status</th></tr></thead><tbody>${txns.slice(0,4).map(t=>`<tr><td class="number muted-t">#${t.id}</td><td>${t.tipo}</td><td class="${t.valor>0?'green-t':'red-t'} number">${fmtVal(t.valor)}</td><td>${t.data}</td><td>${statusBadge(t.status)}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--muted);font-size:.82rem">Nenhuma transação encontrada.</div>'}
+    <div style="margin-top:20px;display:flex;gap:9px">
+      <button class="btn btn-primary" onclick="toast('Abrindo edição...','blue')">✏️ Editar Cadastro</button>
+      <button class="btn btn-outline" onclick="toast('Abrindo nova transação...','blue');closeOverlay('overlay-detalhe-cli');openModal('modal-nova-txn')">💸 Nova Transação</button>
+      <button class="btn btn-danger" onclick="confirmAction('Bloquear cliente ${c.nome}?',()=>{toast('Cliente bloqueado','yellow');closeOverlay('overlay-detalhe-cli')})">🔒 Bloquear</button>
+    </div>`;
+  openOverlay('overlay-detalhe-cli');
+}
+
+// ==================== CONTAS ====================
+function renderContas(){
+  const body=document.getElementById('contas-body');
+  if(!body) return;
+  body.innerHTML=DB.contas.map(c=>`
+    <tr>
+      <td class="number td-bold">${c.numero}</td>
+      <td>${c.agencia}</td>
+      <td>${c.titular}</td>
+      <td>${c.tipo}</td>
+      <td class="number ${c.saldo>=0?'green-t':'red-t'}">${fmtVal(c.saldo)}</td>
+      <td class="number">${c.limite>0?fmtVal(c.limite):'—'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-outline btn-sm" onclick="toast('Abrindo extrato da conta ${c.numero}...','blue')">📋 Extrato</button>
+        <button class="btn btn-ghost btn-sm" style="color:${c.status==='Ativa'?'var(--red)':'var(--green)'}" onclick="toggleConta('${c.id}')">${c.status==='Ativa'?'🔒':'🔓'}</button>
+      </td>
+    </tr>`).join('');
+}
+function toggleConta(id){
+  const c=DB.contas.find(x=>x.id===id);
+  if(!c) return;
+  const prev=c.status;
+  c.status=c.status==='Ativa'?'Bloqueada':'Ativa';
+  renderContas();
+  toast(`Conta ${c.numero} ${c.status.toLowerCase()}`,'yellow');
+}
+function addConta(){
+  const tidx=document.getElementById('conta-titular-new').selectedIndex;
+  const cl=DB.clientes[tidx];
+  const novo={
+    id:`C${String(DB.nextContaId++).padStart(3,'0')}`,
+    numero:`${String(Math.floor(Math.random()*9000)+1000).padStart(4,'0')}-${String(Math.floor(Math.random()*9000)+1000).padStart(4,'0')}-${Math.floor(Math.random()*9)+1}`,
+    agencia:document.getElementById('conta-ag-new').value||'001',
+    titular:cl?cl.nome:'—',
+    tipo:document.getElementById('conta-tipo-new').value,
+    saldo:parseFloat(document.getElementById('conta-saldo-new').value)||0,
+    limite:parseFloat(document.getElementById('conta-limite-new').value)||0,
+    status:'Ativa'
+  };
+  DB.contas.push(novo);
+  renderContas();
+  closeModal('modal-nova-conta');
+  toast(`Conta aberta: ${novo.numero}`,'green');
+}
+
+// ==================== TRANSAÇÕES ====================
+let txnPage=1, txnPageSize=8;
+function renderTxn(data){
+  const src=data||DB.transacoes;
+  const body=document.getElementById('txn-body');
+  if(!body) return;
+  const start=(txnPage-1)*txnPageSize, end=start+txnPageSize;
+  const page=src.slice(start,end);
+  body.innerHTML=page.map(t=>`
+    <tr>
+      <td class="number muted-t">#${t.id}</td>
+      <td><span class="badge badge-gray">${t.tipo}</span></td>
+      <td>${t.origem}</td>
+      <td>${t.destino}</td>
+      <td class="number ${t.valor>0?'green-t':'red-t'}">${fmtVal(t.valor)}</td>
+      <td class="muted-t">${t.data}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-ghost btn-sm" onclick="detTxn('${t.id}')">👁</button>
+        ${t.status==='Análise'?`<button class="btn btn-ghost btn-sm" style="color:var(--green)" onclick="approveTxn('${t.id}')">✓</button><button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="rejectTxn('${t.id}')">✕</button>`:''}
+      </td>
+    </tr>`).join('');
+  const pages=Math.ceil(src.length/txnPageSize);
+  document.getElementById('txn-page-info').textContent=`Exibindo ${start+1}–${Math.min(end,src.length)} de ${src.length} transações`;
+  document.getElementById('txn-page-btns').innerHTML=Array.from({length:pages},(_,i)=>`<button class="page-btn ${i+1===txnPage?'active-page':''}" onclick="txnGoPage(${i+1})">${i+1}</button>`).join('');
+  updatePendingAlert();
+}
+function txnGoPage(p){txnPage=p;renderTxn();}
+function filterTxn(){
+  txnPage=1;
+  const q=document.getElementById('txn-search').value.toLowerCase();
+  const ft=document.getElementById('txn-filter-tipo').value;
+  const fs=document.getElementById('txn-filter-status').value;
+  renderTxn(DB.transacoes.filter(t=>
+    (!q||(t.id+t.origem+t.destino).toLowerCase().includes(q))&&
+    (!ft||t.tipo===ft)&&
+    (!fs||t.status===fs)
+  ));
+}
+function approveTxn(id){
+  const t=DB.transacoes.find(x=>x.id===id);
+  if(t){t.status='Aprovado';renderTxn();renderDashTxn();toast(`Transação #${id} aprovada`,'green');}
+}
+function rejectTxn(id){
+  confirmAction(`Recusar transação #${id}?`,()=>{
+    const t=DB.transacoes.find(x=>x.id===id);
+    if(t){t.status='Recusado';renderTxn();renderDashTxn();toast(`Transação #${id} recusada`,'yellow');}
+  });
+}
+function detTxn(id){
+  const t=DB.transacoes.find(x=>x.id===id);
+  if(!t) return;
+  document.getElementById('modal-det-txn-title').textContent=`Transação #${t.id}`;
+  document.getElementById('modal-det-txn-body').innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-key">Tipo</div><div class="detail-val">${t.tipo}</div></div>
+      <div class="detail-item"><div class="detail-key">Status</div><div class="detail-val">${statusBadge(t.status)}</div></div>
+      <div class="detail-item"><div class="detail-key">Origem</div><div class="detail-val">${t.origem}</div></div>
+      <div class="detail-item"><div class="detail-key">Destino</div><div class="detail-val">${t.destino}</div></div>
+      <div class="detail-item"><div class="detail-key">Valor</div><div class="detail-val number ${t.valor>0?'green-t':'red-t'}">${fmtVal(t.valor)}</div></div>
+      <div class="detail-item"><div class="detail-key">Data/Hora</div><div class="detail-val">${t.data}</div></div>
+    </div>`;
+  document.getElementById('modal-det-txn-footer').innerHTML=
+    t.status==='Análise'?`<button class="btn btn-outline" onclick="closeModal('modal-det-txn')">Fechar</button><button class="btn btn-danger" onclick="rejectTxn('${t.id}');closeModal('modal-det-txn')">✕ Recusar</button><button class="btn btn-primary" onclick="approveTxn('${t.id}');closeModal('modal-det-txn')">✓ Aprovar</button>`
+    :`<button class="btn btn-outline" onclick="closeModal('modal-det-txn')">Fechar</button>`;
+  openModal('modal-det-txn');
+}
+function addTxn(){
+  const tIdx=document.getElementById('txn-origem-new').selectedIndex;
+  const conta=DB.contas[tIdx];
+  const novo={
+    id:`TXN-${DB.nextTxnId++}`,
+    tipo:document.getElementById('txn-tipo-new').value,
+    origem:conta?conta.titular:'—',
+    destino:document.getElementById('txn-dest-new').value||'—',
+    valor:parseFloat(document.getElementById('txn-val-new').value)||0,
+    data:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
+    status:document.getElementById('txn-status-new').value
+  };
+  DB.transacoes.unshift(novo);
+  renderTxn();
+  renderDashTxn();
+  closeModal('modal-nova-txn');
+  toast(`Transação #${novo.id} registrada`,'green');
+  updatePendingAlert();
+  document.getElementById('txn-dest-new').value='';
+  document.getElementById('txn-val-new').value='';
+}
+function updatePendingAlert(){
+  const pending=DB.transacoes.filter(t=>t.status==='Análise').length;
+  const el=document.getElementById('txn-pending-count');
+  if(el) el.textContent=pending;
+  const badge=document.getElementById('badge-txn');
+  if(badge) badge.textContent=pending;
+  const alert=document.getElementById('txn-pending-alert');
+  if(alert) alert.style.display=pending>0?'flex':'none';
+}
+function exportTxn(){toast('Exportando CSV de transações...','green');}
+
+// ==================== CRÉDITO ====================
+function renderCredito(){
+  const body=document.getElementById('cred-body');
+  if(!body) return;
+  body.innerHTML=DB.credito.map(c=>`
+    <tr>
+      <td class="number muted-t">#${c.id}</td>
+      <td>${c.cliente}</td>
+      <td>${c.modalidade}</td>
+      <td class="number">${fmtVal(c.valor)}</td>
+      <td>${scoreBadge(c.score)} ${c.score}</td>
+      <td class="muted-t">${c.parcelas>0?`${c.parcelas}x ${fmtVal(c.valorParc)}`:'—'}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="display:flex;gap:4px">
+        ${c.status==='Análise'?`<button class="btn btn-ghost btn-sm" style="color:var(--green)" onclick="approveCredito('${c.id}')">✓ Aprovar</button><button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="rejectCredito('${c.id}')">✕</button>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="toast('Abrindo proposta ${c.id}...','blue')">👁</button>
+      </td>
+    </tr>`).join('');
+  document.getElementById('cred-analise').textContent=DB.credito.filter(c=>c.status==='Análise').length;
+}
+function approveCredito(id){
+  const c=DB.credito.find(x=>x.id===id);
+  if(c){c.status='Aprovado';renderCredito();toast(`Proposta ${id} aprovada`,'green');}
+}
+function rejectCredito(id){
+  confirmAction(`Recusar proposta ${id}?`,()=>{
+    const c=DB.credito.find(x=>x.id===id);
+    if(c){c.status='Recusado';renderCredito();toast(`Proposta ${id} recusada`,'yellow');}
+  });
+}
+function addProposta(){
+  const cIdx=document.getElementById('prop-cli-new').selectedIndex;
+  const cli=DB.clientes[cIdx];
+  const val=parseFloat(document.getElementById('prop-val-new').value)||0;
+  const parc=parseInt(document.getElementById('prop-parc-new').value)||12;
+  const taxa=parseFloat(document.getElementById('prop-taxa-new').value)||1.5;
+  const valorParc=val>0&&parc>0?Math.round((val*(taxa/100)*Math.pow(1+taxa/100,parc))/(Math.pow(1+taxa/100,parc)-1)):0;
+  const novo={id:`CR-${DB.nextCredId++}`,cliente:cli?cli.nome:'—',modalidade:document.getElementById('prop-mod-new').value,valor:val,score:cli?cli.score:500,parcelas:parc,valorParc:Math.round(valorParc),status:'Análise'};
+  DB.credito.push(novo);
+  renderCredito();
+  closeModal('modal-nova-proposta');
+  toast(`Proposta ${novo.id} registrada`,'green');
+  document.getElementById('prop-val-new').value='';
+  document.getElementById('prop-parc-new').value='';
+}
+
+// ==================== USUÁRIOS ====================
+function renderUsuarios(){
+  const body=document.getElementById('users-body');
+  if(!body) return;
+  body.innerHTML=DB.usuarios.map(u=>`
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#000">${u.avatar}</div>
+          <div><div class="td-bold">${u.nome}</div><div class="td-sub">${u.email}</div></div>
+        </div>
+      </td>
+      <td>${perfilBadge(u.perfil)}</td>
+      <td class="muted-t">${u.ultimoAcesso}</td>
+      <td>${u.status==='Online'?'<span class="badge badge-green">🟢 Online</span>':u.status==='Ativo'?'<span class="badge badge-blue">Ativo</span>':'<span class="badge badge-gray">Inativo</span>'}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-ghost btn-sm" onclick="toast('Editando ${u.nome}...','blue')">✏️</button>
+        ${u.id!=='U001'?`<button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="confirmAction('Remover usuário ${u.nome}?',()=>removeUsuario('${u.id}'))">🗑</button>`:''}
+      </td>
+    </tr>`).join('');
+  const logs=document.getElementById('log-acesso');
+  if(logs) logs.innerHTML=[
+    `🟢 <b>Admin Geral</b> — Login — 16/04 08:30`,
+    `🟢 <b>Lucas Oliveira</b> — Aprovação TXN-48820 — 16/04 08:55`,
+    `🔴 <b>Ricardo Borges</b> — Tentativa falha — 15/04 22:10`,
+    `🟢 <b>Fernanda Castro</b> — Exportou relatório — 15/04 17:40`,
+  ].map(l=>`<div>${l}</div>`).join('');
+}
+function removeUsuario(id){
+  const idx=DB.usuarios.findIndex(u=>u.id===id);
+  if(idx>-1){DB.usuarios.splice(idx,1);renderUsuarios();toast('Usuário removido','yellow');}
+}
+function addUsuario(){
+  const nome=document.getElementById('usr-nome-new').value.trim();
+  const email=document.getElementById('usr-email-new').value.trim();
+  const perfil=document.getElementById('usr-perfil-new').value;
+  const senha=document.getElementById('usr-senha-new').value;
+  if(!nome||!email||senha.length<8){toast('Preencha todos os campos corretamente','red');return;}
+  const novo={id:`U${String(DB.usuarios.length+1).padStart(3,'0')}`,nome,email,perfil,ultimoAcesso:'Nunca',status:'Inativo',avatar:nome.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()};
+  DB.usuarios.push(novo);
+  renderUsuarios();
+  closeModal('modal-novo-usuario');
+  toast(`Usuário ${nome} criado`,'green');
+  document.getElementById('usr-nome-new').value='';
+  document.getElementById('usr-email-new').value='';
+  document.getElementById('usr-senha-new').value='';
+}
+
+// ==================== RELATÓRIOS ====================
+function showReport(id,el){
+  document.querySelectorAll('.rpage').forEach(r=>r.classList.remove('active'));
+  const rp=document.getElementById('rpage-'+id);
+  if(rp) rp.classList.add('active');
+  document.querySelectorAll('.rs-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+}
+
+// ==================== SELECTORS ====================
+function populateSelectores(){
+  const fill=(id,items)=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=items.map(i=>`<option>${i}</option>`).join('');};
+  const nomes=DB.clientes.map(c=>c.nome);
+  fill('txn-origem-new',DB.contas.map(c=>`${c.numero} — ${c.titular}`));
+  fill('conta-titular-new',nomes);
+  fill('prop-cli-new',nomes);
+}
+
+// ==================== CADASTRO ====================
+let cadStep=0, cadTipo='PF';
+function openCadastro(){cadReset();openOverlay('overlay-cadastro');}
+function cadSetType(t){
+  cadTipo=t;
+  ['pf','pj'].forEach(x=>document.getElementById(`cad-${x}`).style.display=t===x.toUpperCase()?'':'none');
+  ['fin-pf','fin-pj'].forEach(x=>document.getElementById(`cad-${x}`).style.display=t===x.split('-')[1].toUpperCase()?'':'none');
+  ['docs-pf','docs-pj'].forEach(x=>document.getElementById(`cad-${x}`).style.display=t===x.split('-')[1].toUpperCase()?'':'none');
+  document.getElementById('cad-btn-pf').classList.toggle('active',t==='PF');
+  document.getElementById('cad-btn-pj').classList.toggle('active',t==='PJ');
+  document.getElementById('cad-type-tag').textContent=t==='PF'?'👤 Pessoa Física':'🏢 Pessoa Jurídica';
+  document.getElementById('cad-kyc-title').textContent=`Documentos KYC — Pessoa ${t==='PF'?'Física':'Jurídica'}`;
+}
+function cadNext(){
+  if(cadStep===4){cadFinalizar();return;}
+  if(cadStep===4) return;
+  cadMarkDone(cadStep);
+  document.getElementById(`cad-step-${cadStep}`).classList.remove('active');
+  cadStep++;
+  document.getElementById(`cad-step-${cadStep}`).classList.add('active');
+  cadUpdateStepper();
+  if(cadStep===4) cadPopulateReview();
+}
+function cadPrev(){
+  if(cadStep<=0) return;
+  document.getElementById(`cad-step-${cadStep}`).classList.remove('active');
+  cadStep--;
+  document.getElementById(`cad-step-${cadStep}`).classList.add('active');
+  cadUpdateStepper();
+}
+function cadGoTo(s){if(s<cadStep){document.getElementById(`cad-step-${cadStep}`).classList.remove('active');cadStep=s;document.getElementById(`cad-step-${cadStep}`).classList.add('active');cadUpdateStepper();}}
+function cadMarkDone(s){
+  const c=document.getElementById(`csc-${s}`);
+  const step=c.closest('.step');
+  step.classList.add('done');step.classList.remove('active');
+  c.innerHTML='✓';
+}
+function cadUpdateStepper(){
+  document.querySelectorAll('#cad-stepper .step').forEach((s,i)=>{s.classList.remove('active');if(i===cadStep)s.classList.add('active');});
+  const pct=Math.round((cadStep/4)*100);
+  document.getElementById('cad-prog-fill').style.width=pct+'%';
+  document.getElementById('cad-prog-pct').textContent=pct+'%';
+}
+function cadPopulateReview(){
+  const nome=(cadTipo==='PF'?document.getElementById('cad-nome').value:document.getElementById('cad-razao').value)||'—';
+  const doc=(cadTipo==='PF'?document.getElementById('cad-cpf').value:document.getElementById('cad-cnpj').value)||'—';
+  const email=(cadTipo==='PF'?document.getElementById('cad-email').value:document.getElementById('cad-email-pj').value)||'—';
+  const cel=(cadTipo==='PF'?document.getElementById('cad-cel').value:document.getElementById('cad-tel-pj').value)||'—';
+  const cep=document.getElementById('cad-cep').value||'—';
+  const renda=document.getElementById('cad-renda').value;
+  const score=document.getElementById('cad-score-val').textContent;
+  document.getElementById('rev-tipo').textContent=cadTipo==='PF'?'Pessoa Física':'Pessoa Jurídica';
+  document.getElementById('rev-nome').textContent=nome;
+  document.getElementById('rev-doc').textContent=doc;
+  document.getElementById('rev-email').textContent=email;
+  document.getElementById('rev-cel').textContent=cel;
+  document.getElementById('rev-cep').textContent=cep;
+  document.getElementById('rev-renda').textContent=renda?`R$ ${renda}`:'Não informado';
+  document.getElementById('rev-score').textContent=`${score} — ${scoreLabel(parseInt(score))}`;
+  const seg=document.querySelector('#cad-seg-group .sel .r-lbl');
+  if(seg) document.getElementById('rev-seg').textContent=seg.textContent;
+}
+function cadFinalizar(){
+  const t1=document.getElementById('cad-t1').checked;
+  const t2=document.getElementById('cad-t2').checked;
+  if(!t1||!t2){toast('Aceite os termos obrigatórios para continuar','red');return;}
+  const nome=(cadTipo==='PF'?document.getElementById('cad-nome').value:document.getElementById('cad-razao').value)||'Novo Cliente';
+  const doc=(cadTipo==='PF'?document.getElementById('cad-cpf').value:document.getElementById('cad-cnpj').value)||'—';
+  const email=(cadTipo==='PF'?document.getElementById('cad-email').value:document.getElementById('cad-email-pj').value)||'—';
+  const cel=(cadTipo==='PF'?document.getElementById('cad-cel').value:document.getElementById('cad-tel-pj').value)||'—';
+  const score=parseInt(document.getElementById('cad-score-val').textContent)||600;
+  const id=String(DB.nextCliId++).padStart(5,'0');
+  const seg=document.querySelector('#cad-seg-group .sel .r-lbl');
+  const novoCliente={id,tipo:cadTipo,nome,doc,email,cel,segmento:seg?seg.textContent:'Standard',saldo:0,score,status:'Ativo',data:new Date().toISOString().split('T')[0]};
+  DB.clientes.push(novoCliente);
+  renderClientes();
+  updateKPIs();
+  populateSelectores();
+  cadMarkDone(4);
+  document.getElementById('cad-step-4').classList.remove('active');
+  document.getElementById('cad-step-5').classList.add('active');
+  document.getElementById('cad-prog-fill').style.width='100%';
+  document.getElementById('cad-prog-pct').textContent='100%';
+  document.getElementById('cad-success-id').textContent=`#${id} — ${nome}`;
+  document.getElementById('cad-final-score').textContent=`${score} — ${scoreLabel(score)}`;
+  toast(`Cliente ${nome} cadastrado com sucesso!`,'green');
+}
+function cadReset(){
+  cadStep=0;cadTipo='PF';
+  for(let i=0;i<=5;i++){const s=document.getElementById(`cad-step-${i}`);if(s){s.classList.remove('active');if(i===0)s.classList.add('active');}}
+  document.querySelectorAll('#cad-stepper .step').forEach((s,i)=>{s.classList.remove('done','active');if(i===0)s.classList.add('active');document.getElementById(`csc-${i}`).innerHTML=String(i+1);});
+  document.getElementById('cad-prog-fill').style.width='0%';
+  document.getElementById('cad-prog-pct').textContent='0%';
+  document.querySelectorAll('.upload-zone.done').forEach(z=>{z.classList.remove('done');const orig=z.getAttribute('data-orig');if(orig)z.innerHTML=orig;});
+  cadSetType('PF');
+  document.querySelectorAll('#overlay-cadastro .f-input').forEach(i=>i.value='');
+  document.getElementById('cad-t1').checked=false;document.getElementById('cad-t2').checked=false;document.getElementById('cad-t3').checked=false;
+}
+function saveDraft(){toast('Rascunho salvo automaticamente','green');}
+function fakeUp(el,name){
+  if(!el.getAttribute('data-orig')) el.setAttribute('data-orig',el.innerHTML);
+  setTimeout(()=>{el.classList.add('done');el.innerHTML=`<div class="upload-icon">✅</div><div class="upload-title" style="color:var(--green)">${name}</div><div class="upload-sub" style="color:var(--green)">Enviado com sucesso</div>`;toast(`${name} enviado!`,'green');},500);
+}
+function selRad(el,groupId){
+  document.querySelectorAll(`#${groupId} .radio-card`).forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function updateScore(){
+  const scores=[520,580,620,650,680,720,760,800,840];
+  const s=scores[Math.floor(Math.random()*scores.length)];
+  const el=document.getElementById('cad-score-val');
+  const marker=document.getElementById('cad-score-marker');
+  if(el) el.textContent=s;
+  if(marker) marker.style.left=(s/10)+'%';
+}
+// Masks
+function mCPF(el){let v=el.value.replace(/\D/g,'');if(v.length>3)v=v.slice(0,3)+'.'+v.slice(3);if(v.length>7)v=v.slice(0,7)+'.'+v.slice(7);if(v.length>11)v=v.slice(0,11)+'-'+v.slice(11);el.value=v.slice(0,14);}
+function mCNPJ(el){let v=el.value.replace(/\D/g,'');if(v.length>2)v=v.slice(0,2)+'.'+v.slice(2);if(v.length>6)v=v.slice(0,6)+'.'+v.slice(6);if(v.length>10)v=v.slice(0,10)+'/'+v.slice(10);if(v.length>15)v=v.slice(0,15)+'-'+v.slice(15);el.value=v.slice(0,18);}
+function mPhone(el){let v=el.value.replace(/\D/g,'');if(v.length>0)v='('+v;if(v.length>3)v=v.slice(0,3)+') '+v.slice(3);if(v.length>10)v=v.slice(0,10)+'-'+v.slice(10);el.value=v.slice(0,15);}
+function mCEP(el){let v=el.value.replace(/\D/g,'');if(v.length>5)v=v.slice(0,5)+'-'+v.slice(5);el.value=v.slice(0,9);if(v.replace('-','').length===8){document.getElementById('cad-logr').value='Rua das Palmeiras';document.getElementById('cad-bairro').value='Jardins';document.getElementById('cad-cidade').value='São Paulo';document.getElementById('cad-estado').value='SP';toast('Endereço preenchido via CEP','green');}}
+
+// ==================== HELPERS ====================
+function fmtVal(v){return(v<0?'- ':'+ ')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function statusBadge(s){const m={'Ativo':'badge-green','Ativa':'badge-green','Online':'badge-green','Aprovado':'badge-green','Inativo':'badge-gray','Inativa':'badge-gray','Bloqueada':'badge-red','Recusado':'badge-red','Inadimplente':'badge-red','Análise':'badge-yellow'};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+function scoreBadge(s){return s>=700?'<span class="badge badge-green">'+s+'</span>':s>=500?'<span class="badge badge-yellow">'+s+'</span>':'<span class="badge badge-red">'+s+'</span>';}
+function scoreLabel(s){return s>=800?'Excelente':s>=700?'Bom':s>=500?'Regular':'Baixo';}
+function perfilBadge(p){const m={Administrador:'badge-red',Gerente:'badge-blue',Analista:'badge-yellow',Consultor:'badge-gray'};return`<span class="badge ${m[p]||'badge-gray'}">${p}</span>`;}
+</script>
+</body>
+</html>
